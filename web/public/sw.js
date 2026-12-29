@@ -30,6 +30,7 @@ const PRECACHE_ASSETS = [
   '/sitemap.xml',
   '/privacy',
   '/terms',
+  "/nadascript",
 ];
 
 // Explicit allowlist of public HTML routes that may be cached for offline access
@@ -38,6 +39,7 @@ const PUBLIC_HTML_ALLOWLIST = new Set([
   '/index.html',
   '/privacy',
   '/terms',
+  "/nadascript",
 ]);
 
 self.addEventListener('install', (event) => {

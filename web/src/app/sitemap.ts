@@ -79,6 +79,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     ...coreRoutes,
+    { url: `${baseUrl}/nadascript`, changeFrequency: "weekly", priority: 0.9 },
     ...ragaRoutes,
     ...talaRoutes,
     ...instrumentRoutes,

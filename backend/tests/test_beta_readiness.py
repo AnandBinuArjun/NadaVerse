@@ -389,7 +389,7 @@ async def test_practice_session_abandon_and_summary_lifecycle():
 
 
 @pytest.mark.asyncio
-async def test_content_correction_editorial_lifecycle():
+async def test_content_correction_editorial_lifecycle(grant_editor):
     """Verify peer-reviewed content correction submission and editorial review queue."""
     in_memory_limiter.clear()
     async with AsyncClient(transport=transport, base_url="http://test") as ac:
@@ -402,6 +402,7 @@ async def test_content_correction_editorial_lifecycle():
         })
         assert reg_res.status_code == 201
         token = reg_res.json()["access_token"]
+        await grant_editor(token)
         headers = {"Authorization": f"Bearer {token}"}
 
         # Register regular student without editor privileges
@@ -471,7 +472,7 @@ def test_alembic_migrations_schema_integrity():
     script_dir = ScriptDirectory.from_config(alembic_cfg)
     heads = script_dir.get_heads()
     assert len(heads) == 1
-    assert heads[0] == "95d82f7c0a11"
+    assert heads[0] == "ba86cf1dd429"
     revisions = [rev.revision for rev in script_dir.walk_revisions()]
     assert "95d82f7c0a11" in revisions
     assert "74c0a37e6556" in revisions

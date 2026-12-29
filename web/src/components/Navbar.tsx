@@ -83,7 +83,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'gamaka', label: lang === 'ml' ? 'ഗമക ലാബ്' : 'Gamaka Lab', icon: Activity },
     { id: 'konnakol', label: lang === 'ml' ? 'കൊന്നക്കോൽ' : 'Konnakol & Talas', icon: Layers },
     { id: 'compositions', label: lang === 'ml' ? 'രചനകൾ' : 'Compositions', icon: Music },
-    { id: 'notation', label: lang === 'ml' ? 'നൊട്ടേഷൻ' : 'Notation Editor', icon: FileEdit },
+    { id: 'notation', label: lang === 'ml' ? 'നൊട്ടേഷൻ' : 'NadaScript', icon: FileEdit },
     { id: 'violin', label: lang === 'ml' ? 'വയലിൻ' : 'Violin', icon: Music2 },
     { id: 'kutcheri', label: lang === 'ml' ? 'കച്ചേരി & സ്റ്റേജ്' : 'Perform & Kutcheri', icon: Music },
     { id: 'mir-lab', label: lang === 'ml' ? 'MIR & സ്പെക്ട്രോഗ്രാം' : 'MIR & Spectrogram', icon: Activity },

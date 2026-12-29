@@ -107,6 +107,13 @@ runCheck(
   webDir
 );
 
+runCheck(
+  'nadascript',
+  'NadaScript score round trips, tala boundaries and export formats',
+  'npm run test:studio',
+  webDir
+);
+
 // 3. Synthetic Pitch Diagnostics
 runCheck(
   'pitch-diagnostics',

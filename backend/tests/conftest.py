@@ -39,3 +39,18 @@ def initialize_database():
             os.remove("./test_nadaverse.db")
     except Exception:
         pass
+
+
+@pytest.fixture
+def grant_editor():
+    """Provision a trusted reviewer independently of public registration."""
+    async def provision(token):
+        from app.core.security import decode_access_token
+        from app.db.session import AsyncSessionLocal
+        from app.models.entities import User
+        async with AsyncSessionLocal() as db:
+            user = await db.get(User, decode_access_token(token))
+            assert user.role == "student"
+            user.role = "editor"
+            await db.commit()
+    return provision

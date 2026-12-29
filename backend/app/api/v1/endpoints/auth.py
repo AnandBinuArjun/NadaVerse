@@ -37,7 +37,7 @@ async def register(payload: UserRegister, db: AsyncSession = Depends(get_db)):
         )
 
     # Create new user
-    user_role = payload.role if payload.role in ["student", "teacher", "editor", "admin"] else "student"
+    user_role = payload.role if payload.role in ["student", "teacher"] else "student"
     new_user = User(
         email=payload.email,
         hashed_password=get_password_hash(payload.password),
@@ -142,6 +142,8 @@ async def delete_my_account(
     user_id = current_user.id
 
     # Purge all user-associated entities across learning, teaching, and practice domains
+    from app.models.entities import NotationDocument
+    await db.execute(delete(NotationDocument).where(NotationDocument.owner_id == user_id))
     await db.execute(delete(Bookmark).where(Bookmark.user_id == user_id))
     await db.execute(delete(LessonProgress).where(LessonProgress.user_id == user_id))
     await db.execute(delete(PracticeSession).where(PracticeSession.user_id == user_id))

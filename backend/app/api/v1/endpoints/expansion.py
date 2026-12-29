@@ -13,6 +13,8 @@ from typing import List, Optional, Dict, Any
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select, or_
+from sqlalchemy.orm.exc import StaleDataError
+from app.core.config import settings
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_db
@@ -429,6 +431,8 @@ VALID_SWARA_TOKENS = {
 
 
 class SwaraCellModel(BaseModel):
+    id: Optional[str] = Field(None, max_length=64)
+    jathi: str = Field("", max_length=60)
     swara: str = Field(..., min_length=1, max_length=6)
     octave: str = Field("madhya", pattern="^(mandra|madhya|tara)$")
     aksharas: float = Field(1.0, ge=0.25, le=16.0)
@@ -437,11 +441,16 @@ class SwaraCellModel(BaseModel):
 
 
 class NotationSectionModel(BaseModel):
+    id: Optional[str] = Field(None, max_length=64)
+    raga: str = Field("", max_length=100)
     name: str = Field(..., min_length=1, max_length=80)
     notes: List[SwaraCellModel] = Field(..., min_length=1, max_length=256)
 
 
 class NotationDocumentCreate(BaseModel):
+    bpm: int = Field(80, ge=30, le=300)
+    collection: str = Field("", max_length=100)
+    version_number: Optional[int] = Field(None, ge=1)
     title: str = Field(..., min_length=2, max_length=200)
     composer: str = Field("Student / Study Draft", max_length=120)
     raga_slug: str = Field("mayamalavagowla", max_length=100)
@@ -474,6 +483,7 @@ def _validate_notation_sections(sections: List[NotationSectionModel], tala_aksha
                     status_code=422,
                     detail=f"Invalid swara token '{cell.swara}' in section '{sec.name}'. Allowed tokens: {sorted(VALID_SWARA_TOKENS)}",
                 )
+            cell.swara = normalized
             sec_sum += cell.aksharas
             total_notes += 1
         total_aksharas += sec_sum
@@ -488,17 +498,137 @@ def _validate_notation_sections(sections: List[NotationSectionModel], tala_aksha
     }
 
 
+def score(doc):
+    return {
+        "id": doc.id, "title": doc.title, "composer": doc.composer,
+        "raga_slug": doc.raga_slug, "tala_slug": doc.tala_slug,
+        "tala_aksharas": doc.tala_aksharas, "bpm": doc.bpm,
+        "nadai": doc.nadai, "kalam": doc.kalam, "tonic": doc.tonic,
+        "sections": json.loads(doc.sections_json), "credit": doc.credit,
+        "version_number": doc.version_number, "updated_at": doc.updated_at,
+    }
+
+
+def private_score(doc):
+    return {**score(doc), "owner_id": doc.owner_id, "collection": doc.collection,
+            "shared_group_id": doc.shared_group_id, "editorial_status": doc.editorial_status}
+
+
+async def commit_score(db, doc):
+    try:
+        await db.commit()
+    except StaleDataError:
+        await db.rollback()
+        raise HTTPException(409, "A newer revision exists. Open it or save a copy.")
+    await db.refresh(doc)
+
+
+def verify_version(doc, version):
+    if version is not None and doc.version_number != version:
+        raise HTTPException(409, "A newer revision exists. Open it or save a copy.")
+
+
+async def fetch_score(db, key):
+    doc = await db.get(NotationDocument, key)
+    if not doc:
+        raise HTTPException(404, "Score not found")
+    return doc
+
+
+def check_reviewer(user):
+    if user.id not in settings.NOTATION_REVIEWER_IDS.replace(" ", "").split(","):
+        raise HTTPException(403, "Reviewer required")
+
+
+@router.get("/score-library")
+async def library(offset: int = Query(0, ge=0), db: AsyncSession = Depends(get_db)):
+    rows = await db.execute(select(NotationDocument).where(
+        NotationDocument.editorial_status == "published"
+    ).order_by(NotationDocument.updated_at.desc()).offset(offset).limit(24))
+    return [score(doc) for doc in rows.scalars()]
+
+
+@router.get("/score-library/{key}")
+async def read_public(key: str, db: AsyncSession = Depends(get_db)):
+    doc = await fetch_score(db, key)
+    if doc.editorial_status != "published":
+        raise HTTPException(404, "Score not found")
+    return score(doc)
+
+
+@router.get("/class-scores")
+async def class_scores(user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    memberships = select(GroupMember.group_id).where(
+        GroupMember.student_id == user.id, GroupMember.status == "active")
+    rows = await db.execute(select(NotationDocument).where(
+        NotationDocument.shared_group_id.in_(memberships)
+    ).order_by(NotationDocument.updated_at.desc()))
+    return [score(doc) for doc in rows.scalars()]
+
+
+@router.get("/score-review")
+async def pending(user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    check_reviewer(user)
+    rows = await db.execute(select(NotationDocument).where(
+        NotationDocument.editorial_status == "pending_review"
+    ).order_by(NotationDocument.updated_at).limit(24))
+    return [score(doc) for doc in rows.scalars()]
+
+
+class Decision(BaseModel):
+    action: str = Field(pattern="^(submit|approve|reject|withdraw)$")
+    version_number: int = Field(ge=1)
+    credit: str = Field("", max_length=300)
+    rights_confirmed: bool = False
+
+
+@router.post("/notations/{key}/review")
+async def review(key: str, request: Decision, user: User = Depends(get_current_user),
+                 db: AsyncSession = Depends(get_db)):
+    doc = await fetch_score(db, key)
+    if request.action in ("approve", "reject"):
+        check_reviewer(user)
+        if doc.owner_id == user.id or doc.editorial_status != "pending_review":
+            raise HTTPException(403, "Independent review required")
+        doc.editorial_status = "published" if request.action == "approve" else "private_draft"
+    else:
+        if doc.owner_id != user.id:
+            raise HTTPException(403, "Owner required")
+        if request.action == "submit":
+            if not request.rights_confirmed or not request.credit.strip():
+                raise HTTPException(422, "Credit and permission required")
+            doc.credit = request.credit.strip()
+            doc.editorial_status = "pending_review"
+        else:
+            doc.editorial_status = "private_draft"
+    verify_version(doc, request.version_number)
+    doc.updated_at = datetime.now(timezone.utc)
+    await commit_score(db, doc)
+    return {"editorial_status": doc.editorial_status, "version_number": doc.version_number}
+
+
+async def validate_group(db, payload, user):
+    if any((cell.aksharas * 4) % 1 != 0 for part in payload.sections for cell in part.notes):
+        raise HTTPException(422, "Use quarter-akshara increments")
+    if payload.shared_group_id:
+        group = await db.get(LearningGroup, payload.shared_group_id)
+        if not group or group.teacher_id != user.id:
+            raise HTTPException(403, "Only share with a class you teach")
+
+
 @router.post("/notations", status_code=status.HTTP_201_CREATED)
 async def create_notation_document(
     payload: NotationDocumentCreate,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
+    await validate_group(db, payload, current_user)
     validation_meta = _validate_notation_sections(payload.sections, payload.tala_aksharas)
     doc = NotationDocument(
         owner_id=current_user.id,
         title=payload.title,
-        composer=payload.composer,
+        composer=payload.composer, bpm=payload.bpm, collection=payload.collection,
+        tala_aksharas=payload.tala_aksharas,
         raga_slug=payload.raga_slug,
         tala_slug=payload.tala_slug,
         nadai=payload.nadai,
@@ -513,24 +643,7 @@ async def create_notation_document(
     await db.commit()
     await db.refresh(doc)
 
-    return {
-        "id": doc.id,
-        "owner_id": doc.owner_id,
-        "title": doc.title,
-        "composer": doc.composer,
-        "raga_slug": doc.raga_slug,
-        "tala_slug": doc.tala_slug,
-        "nadai": doc.nadai,
-        "kalam": doc.kalam,
-        "tonic": doc.tonic,
-        "sections": json.loads(doc.sections_json),
-        "shared_group_id": doc.shared_group_id,
-        "editorial_status": doc.editorial_status,
-        "version_number": doc.version_number,
-        "validation": validation_meta,
-        "created_at": doc.created_at,
-        "updated_at": doc.updated_at,
-    }
+    return {**private_score(doc), "validation": validation_meta, "created_at": doc.created_at}
 
 
 @router.get("/notations")
@@ -544,25 +657,7 @@ async def list_my_notation_documents(
         .order_by(NotationDocument.updated_at.desc())
     )
     docs = res.scalars().all()
-    return [
-        {
-            "id": d.id,
-            "owner_id": d.owner_id,
-            "title": d.title,
-            "composer": d.composer,
-            "raga_slug": d.raga_slug,
-            "tala_slug": d.tala_slug,
-            "nadai": d.nadai,
-            "kalam": d.kalam,
-            "tonic": d.tonic,
-            "sections": json.loads(d.sections_json),
-            "shared_group_id": d.shared_group_id,
-            "editorial_status": d.editorial_status,
-            "version_number": d.version_number,
-            "updated_at": d.updated_at,
-        }
-        for d in docs
-    ]
+    return [private_score(d) for d in docs]
 
 
 @router.get("/notations/{notation_id}")
@@ -595,22 +690,9 @@ async def get_notation_document(
     if not (is_owner or is_group_shared or doc.editorial_status == "published"):
         raise HTTPException(status_code=403, detail="Access denied: private notation document belongs to another musician.")
 
-    return {
-        "id": doc.id,
-        "owner_id": doc.owner_id,
-        "title": doc.title,
-        "composer": doc.composer,
-        "raga_slug": doc.raga_slug,
-        "tala_slug": doc.tala_slug,
-        "nadai": doc.nadai,
-        "kalam": doc.kalam,
-        "tonic": doc.tonic,
-        "sections": json.loads(doc.sections_json),
-        "shared_group_id": doc.shared_group_id,
-        "editorial_status": doc.editorial_status,
-        "version_number": doc.version_number,
-        "updated_at": doc.updated_at,
-    }
+    if not is_owner:
+        return score(doc)
+    return {**private_score(doc), "history": json.loads(doc.history_json or "[]")}
 
 
 @router.put("/notations/{notation_id}")
@@ -627,7 +709,16 @@ async def update_notation_document(
     if doc.owner_id != current_user.id:
         raise HTTPException(status_code=403, detail="Only the author of this notation document can modify it.")
 
+    await validate_group(db, payload, current_user)
     validation_meta = _validate_notation_sections(payload.sections, payload.tala_aksharas)
+    verify_version(doc, payload.version_number)
+    history = json.loads(doc.history_json or "[]")
+    doc.history_json = json.dumps((history + [private_score(doc)])[-10:], ensure_ascii=False, default=str)
+    doc.editorial_status = "private_draft"
+    doc.credit = None
+    doc.bpm = payload.bpm
+    doc.collection = payload.collection
+    doc.tala_aksharas = payload.tala_aksharas
     doc.title = payload.title
     doc.composer = payload.composer
     doc.raga_slug = payload.raga_slug
@@ -640,18 +731,8 @@ async def update_notation_document(
     doc.version_number = (doc.version_number or 1) + 1
     doc.updated_at = datetime.now(timezone.utc)
 
-    await db.commit()
-    await db.refresh(doc)
-
-    return {
-        "id": doc.id,
-        "owner_id": doc.owner_id,
-        "title": doc.title,
-        "version_number": doc.version_number,
-        "validation": validation_meta,
-        "sections": json.loads(doc.sections_json),
-        "updated_at": doc.updated_at,
-    }
+    await commit_score(db, doc)
+    return {**private_score(doc), "validation": validation_meta}
 
 
 @router.delete("/notations/{notation_id}", status_code=status.HTTP_204_NO_CONTENT)

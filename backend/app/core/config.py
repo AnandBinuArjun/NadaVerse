@@ -6,6 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    NOTATION_REVIEWER_IDS: str = ""  # Comma-separated trusted account UUIDs
     APP_NAME: str = "NadaVerse API"
     APP_ENV: str = os.getenv("APP_ENV", "development")
     DEBUG: bool = os.getenv("DEBUG", "false" if os.getenv("APP_ENV") == "production" else "true").lower() == "true"

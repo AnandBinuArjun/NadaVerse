@@ -554,7 +554,7 @@ async def test_teacher_supported_learning_workflow():
 
 
 @pytest.mark.asyncio
-async def test_heritage_archive_editorial_workflow():
+async def test_heritage_archive_editorial_workflow(grant_editor):
     async with AsyncClient(transport=transport, base_url="http://test") as ac:
         # 1. Public discovery returns baseline published records
         pub_res = await ac.get("/api/v1/heritage")
@@ -630,6 +630,7 @@ async def test_heritage_archive_editorial_workflow():
             }
         )
         ed_token = editor_res.json()["access_token"]
+        await grant_editor(ed_token)
         ed_headers = {"Authorization": f"Bearer {ed_token}"}
 
         review_res = await ac.post(

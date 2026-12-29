@@ -276,10 +276,16 @@ class NotationDocument(Base):
     nadai = Column(String(30), default="chatusra")
     kalam = Column(Integer, default=1)
     tonic = Column(String(10), default="C")
+    bpm = Column(Integer, default=80)
+    tala_aksharas = Column(Integer)
+    collection = Column(String(100), default="")
+    history_json = Column(Text, default="[]")
+    credit = Column(String(300))
     sections_json = Column(Text, nullable=False)  # JSON-serialized validated sections & swara cells
     shared_group_id = Column(String(36), ForeignKey("learning_groups.id", ondelete="SET NULL"), nullable=True)
     editorial_status = Column(String(30), default="private_draft", index=True)  # private_draft, pending_review, published
     version_number = Column(Integer, default=1)
+    __mapper_args__ = {"version_id_col": version_number}
     created_at = Column(DateTime(timezone=True), default=utc_now)
     updated_at = Column(DateTime(timezone=True), default=utc_now)
 

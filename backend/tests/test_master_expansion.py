@@ -350,3 +350,45 @@ async def test_v2_open_developer_public_api_knowledge_graph_and_phrase_search():
         assert top_match["raga"] == "Hamsadhwani"
         assert top_match["match_type"] == "exact_subsequence"
 
+
+
+@pytest.mark.asyncio
+async def test_nadascript_revision_and_publication(monkeypatch):
+    from app.core.config import settings
+    in_memory_limiter.clear()
+    async with AsyncClient(transport=transport, base_url="http://test") as ac:
+        async def register(name):
+            res = await ac.post("/api/v1/auth/register", json={
+                "email": f"{name}{time.time_ns()}@nadaverse.internal",
+                "display_name": name, "password": "StrongPassword123!"})
+            return {"Authorization": "Bearer " + res.json()["access_token"]}
+
+        owner, reviewer = await register("Writer"), await register("Reviewer")
+        payload = dict(title="Rhythm", bpm=114, tala_slug="misra-chapu", tala_aksharas=7,
+                       collection="Private", sections=[dict(name="Part", notes=[
+                           dict(swara="S", aksharas=0.5, jathi="ta")])])
+        base = "/api/v1/notations"
+        doc = (await ac.post(base, json=payload, headers=owner)).json()
+        url = base + "/" + doc["id"]
+        public = "/api/v1/score-library/" + doc["id"]
+        assert doc["bpm"] == 114 and doc["tala_aksharas"] == 7
+        assert (await ac.get(public)).status_code == 404
+        payload.update(version_number=1, bpm=100)
+        assert (await ac.put(url, json=payload, headers=reviewer)).status_code == 403
+        assert (await ac.put(url, json=payload, headers=owner)).json()["version_number"] == 2
+        assert (await ac.put(url, json=payload, headers=owner)).status_code == 409
+        assert (await ac.get(url, headers=owner)).json()["history"][0]["bpm"] == 114
+        decision = dict(action="submit", version_number=2, credit="Writer")
+        assert (await ac.post(url+"/review", headers=owner, json=decision)).status_code == 422
+        decision.update(rights_confirmed=True)
+        assert (await ac.post(url+"/review", headers=owner, json=decision)).status_code == 200
+        decision.update(action="approve", version_number=3)
+        assert (await ac.post(url+"/review", headers=reviewer, json=decision)).status_code == 403
+        other = (await ac.post(base, json=payload, headers=reviewer)).json()
+        monkeypatch.setattr(settings, "NOTATION_REVIEWER_IDS", other["owner_id"])
+        assert (await ac.post(url+"/review", headers=reviewer, json=decision)).status_code == 200
+        result = (await ac.get(public)).json()
+        assert result["credit"] == "Writer" and "collection" not in result and "owner_id" not in result
+        payload.update(version_number=4)
+        assert (await ac.put(url, headers=owner, json=payload)).status_code == 200
+        assert (await ac.get(public)).status_code == 404

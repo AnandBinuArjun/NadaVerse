@@ -10,6 +10,12 @@ NadaVerse is a comprehensive, open-source Carnatic music ecosystem combining aut
 
 ---
 
+## NadaScript notation studio
+
+Write a Carnatic score in the [studio](/docs/NADASCRIPT.md), practise one section at a time, and print a score or share a reviewed edition. Open `/nadascript` on your installation. Device drafts work without an account.
+
+**Upgrading an existing installation?** Apply the [database migration and reviewer configuration](docs/NADASCRIPT.md#deployment) before enabling cloud features. See the latest commit’s GitHub Actions artifact for verification. The older test counts below describe a previous release.
+
 ## 🌟 Six Major Core Features
 
 1. **Interactive Carnatic Learning Paths:**

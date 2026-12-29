@@ -1,0 +1,224 @@
+.ns {
+  --ink: #f7eedc;
+  --gold: #e8c384;
+  --line: #433b30;
+  background: #121310;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: clamp(12px, 2vw, 28px);
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+  min-width: 0;
+  max-width: 100%;
+  margin: 18px auto;
+}
+.ns-brand {
+  margin-right: auto;
+}
+.ns h1 {
+  font:
+    clamp(30px, 4vw, 48px)/1.15 Georgia,
+    serif;
+  margin: 4px 0;
+}
+.ns small,
+.ns summary,
+.ns-status,
+.ns a {
+  color: var(--gold);
+}
+.ns-status {
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+  min-height: 30px;
+}
+.ns-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+  min-width: 0;
+}
+.ns-panel,
+.ns-score {
+  min-width: 0;
+  background: #1c1d19;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 8px 14px;
+  margin: 12px 0;
+}
+.ns label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #c8bdac;
+  font-size: 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+.ns label:has(input[type='checkbox']) {
+  flex-direction: row;
+  align-items: center;
+}
+.ns input:not([type='checkbox']),
+.ns select,
+.ns button,
+.ns .ns-file {
+  font-size: 14px;
+  color: var(--ink);
+  border-radius: 9px;
+  border: 1px solid #504a40;
+  padding: 8px 12px;
+  background: #141511;
+  min-height: 42px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.ns button,
+.ns select,
+.ns summary,
+.ns .ns-file {
+  cursor: pointer;
+}
+.ns button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ns :focus-visible {
+  outline: 2px solid #a2dcbe;
+  outline-offset: 2px;
+}
+.ns button:enabled:hover,
+.ns button[aria-pressed='true'],
+.ns button[data-scale='true'] {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: #392f20;
+}
+.ns button.ns-gold,
+.ns button[data-playing='true'] {
+  background: var(--gold);
+  color: #19140e;
+  font-weight: 600;
+}
+.ns input {
+  accent-color: var(--gold);
+}
+.ns .ns-file {
+  position: relative;
+  overflow: hidden;
+}
+.ns .ns-file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ns .ns-file:focus-within {
+  outline: 2px solid var(--gold);
+}
+.ns .ns-wide {
+  flex: 1 1 220px;
+}
+.ns p {
+  color: #c2baa9;
+  font-size: 13px;
+  margin: 8px 0;
+}
+.ns summary {
+  padding: 9px 0;
+}
+.ns-list {
+  max-height: 310px;
+  overflow: auto;
+}
+.ns-score {
+  background: #111310;
+  padding: 12px 14px 20px;
+}
+.ns-score .ns-row {
+  justify-content: space-between;
+}
+.ns-grid,
+.ns-keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(92px, 100%), 1fr));
+  gap: 6px;
+}
+.ns-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  background: #23241e;
+}
+.ns-grid .ns-end {
+  border-right: 4px double var(--gold);
+}
+.ns-grid b {
+  font-size: 22px;
+}
+.ns-grid button[data-playing='true'] small {
+  color: #25211a;
+}
+.ns-keys {
+  grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+}
+.ns-keys button {
+  font-size: 17px;
+  min-height: 50px;
+  padding: 4px;
+}
+.ns-paper img {
+  width: 100%;
+  max-width: 800px;
+  margin: auto;
+}
+@media (max-width: 600px) {
+  .ns-row label:not(.ns-file) {
+    flex: 1 1 115px;
+  }
+  .ns-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ns-panel {
+    padding: 6px;
+  }
+  .ns input:not([type='checkbox']),
+  .ns select {
+    font-size: 16px;
+  }
+  .ns .ns-wide {
+    flex-basis: 100%;
+  }
+}
+@media print {
+  body:has(.ns-paper) *:not(:has(.ns-paper), .ns-paper, .ns-paper img) {
+    display: none !important;
+  }
+  body:has(.ns-paper),
+  body:has(.ns-paper) *:has(.ns-paper) {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+    border: 0 !important;
+    max-width: none !important;
+    overflow: visible !important;
+  }
+  .ns-paper img[hidden],
+  .ns-paper img {
+    display: block !important;
+    width: 100%;
+    max-width: none;
+    break-after: page;
+  }
+  .ns-paper img:last-child {
+    break-after: auto;
+  }
+}
