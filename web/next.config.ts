@@ -1,3 +1,4 @@
+import { resolveApiBaseUrl } from "./src/lib/api";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -36,7 +37,7 @@ const nextConfig: NextConfig = {
     return config;
   },
   async rewrites() {
-    const apiTarget = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+    const apiTarget = resolveApiBaseUrl(process.env.NEXT_PUBLIC_API_URL);
     return [
       {
         source: '/api/v1/:path*',
