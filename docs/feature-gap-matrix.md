@@ -1,5 +1,9 @@
 # NadaVerse — Feature Gap Matrix & Implementation Status
 
+[Documentation](README.md) · [Current release checks](testing-and-release-checklist.md)
+
+> **Historical record.** Findings and test counts apply to the revision reviewed here. See [CI runs](https://github.com/AnandBinuArjun/NadaVerse/actions) for current results.
+
 **Document Version:** 1.1.0  
 **Audit Date:** 18 October 2026  
 **Candidate Release Commit:** `a09cf4e757f2d8ec02dd934b412d2eb30b1981e4` (`a09cf4e`)  

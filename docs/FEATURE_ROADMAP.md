@@ -1,5 +1,9 @@
 # NadaVerse — Product Roadmap & Architectural Delivery Brief
 
+[Documentation](README.md) · [Current architecture](architecture.md) · [Changelog](../CHANGELOG.md)
+
+> **Planning reference.** This document includes proposals and estimates. Check the current implementation before relying on a feature or configuration.
+
 **Status:** Living Engineering Brief  
 **Platform Policy:** 100% Free & Open-Access (Zero Paywalls, Zero Ads, Zero Monetization)  
 **Target Audience:** Beginners, General Public, Students, Practicing Musicians, Teachers, Cultural Researchers

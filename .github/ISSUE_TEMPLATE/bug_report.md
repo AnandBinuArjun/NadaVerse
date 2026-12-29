@@ -1,31 +1,27 @@
 ---
-name: Bug Report
-about: Create a report to help us improve NadaVerse
-title: '[BUG] '
+name: Bug report
+about: Report a reproducible problem in NadaVerse or NadaScript
+title: "[Bug] "
 labels: bug
 assignees: ''
 ---
 
-**Describe the bug**
-A clear and concise description of what the bug is.
+For security or privacy incidents, use the private reporting instructions in SECURITY.md.
 
-**To Reproduce**
-Steps to reproduce the behavior:
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+## What happened?
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+Describe what you were trying to do, what you expected and what happened instead.
 
-**Screenshots / Audio context**
-If applicable, add screenshots or audio descriptions to explain your problem.
+## Steps to reproduce
 
-**Environment (please complete the following information):**
- - OS: [e.g. Windows, macOS, iOS, Android, Linux]
- - Browser: [e.g. Chrome, Safari, Firefox]
- - Version / Device: [e.g. iPhone 15, Pixel 8]
+1. Open the affected page or section.
+2. Describe the settings and actions.
+3. Identify where the problem appears.
 
-**Additional context**
-Add any other context about the problem here.
+## Environment
+
+Include the device, operating system, browser version, interface language and whether you were signed in. For audio problems, include the input device and whether headphones were used.
+
+## Evidence
+
+Attach a redacted screenshot or a minimal example you have permission to share. Remove private scores, student details, tokens and recordings.

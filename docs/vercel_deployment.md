@@ -1,68 +1,42 @@
-# Vercel Deployment & Custom Domain Guide: nadaverse.abarjun.online
+# Deploy the web client and API
 
-This guide outlines the complete setup for deploying the **NadaVerse** web application to Vercel and connecting your custom domain `nadaverse.abarjun.online`.
+[Docs](README.md) · [Configuration](../backend/app/core/config.py) · [Release checklist](testing-and-release-checklist.md)
 
----
+Deploy the Next.js client from **web**. Run FastAPI separately with persistent storage for accounts, classes and community publishing. The web build can succeed while the API is unavailable.
 
-## 1. Import Repository into Vercel
+## 1. Prepare the API
 
-1. Log in to [vercel.com](https://vercel.com) and navigate to your dashboard.
-2. Click **"Add New..."** > **"Project"**.
-3. Select and import the repository: `AnandBinuArjun/NadaVerse`.
+Install [backend requirements](../backend/requirements.txt) under Python 3.12. Configure the following values on the server.
 
----
+| Setting | Production value |
+| --- | --- |
+| `APP_ENV` and `DEBUG` | `production` and `false` |
+| `DATABASE_URL` | Persistent database URL. Use an existing managed PostgreSQL instance if available. |
+| `SECRET_KEY` | A unique signing secret generated for this environment. Keep it stable and private. |
+| `CORS_ORIGINS` | Exact HTTPS origins for the web application, separated by commas |
+| `NOTATION_REVIEWER_IDS` | Comma-separated trusted user UUIDs. An empty list leaves approvals disabled. |
+| `DEPLOYED_COMMIT_SHA` | The API revision being deployed |
 
-## 2. Configure Monorepo Project Settings
+Optional tutor and monitoring settings are listed in [the environment example](../backend/.env.example). Keep private keys in the hosting provider's secret store.
 
-Because the Next.js application is located in the `web/` folder of the repository:
+Back up persistent data and inspect the schema before migration. If the database was initialised by development startup, read the [migration guidance](NADASCRIPT.md#deployment). For an Alembic-managed installation, run the following in `backend/` with the production database configured.
 
-1. Under **Root Directory**, click **Edit** and set it to:
-   ```text
-   web
-   ```
-2. Leave **Framework Preset** as **Next.js** (automatically detected).
-3. Under **Build & Development Settings**, leave the defaults:
-   - Build Command: `next build`
-   - Output Directory: `.next`
-   - Install Command: `npm install`
+```sh
+python -m alembic current
+python -m alembic upgrade head
+python -m alembic current
+```
 
----
+Start `python -m uvicorn app.main:app --host 0.0.0.0 --port 8000` behind HTTPS. Adjust the port for your host. Check `/api/v1/health/readiness` and test an account save to verify the notation tables.
 
-## 3. Environment Variables (Vercel Project Settings)
+## 2. Configure Vercel
 
-In the Vercel project configuration, go to **Settings** > **Environment Variables** and add:
+Import the repository and select Next.js with `web` as the root directory. Install with `npm ci` and build with `npm run build`. Set `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS origin and `NEXT_PUBLIC_API_URL` to the API origin, without `/api/v1`. Rebuild after changing either value.
 
-| Variable Name | Recommended Value | Purpose |
-| :--- | :--- | :--- |
-| `NEXT_PUBLIC_SITE_URL` | `https://nadaverse.abarjun.online` | Canonical site URL for metadata, SEO, and OpenGraph cards |
-| `NEXT_PUBLIC_API_URL` | `https://your-backend-api.com` (or your deployed FastAPI URL) | The backend endpoint for authentication and practice persistence |
+For a custom domain, add it to the web project and apply the DNS records displayed for that domain. Wait for HTTPS before testing microphone access. Keep preview environments separate from production data.
 
-> [!NOTE]
-> Even if the backend API is not yet hosted, all client-side features (Web Audio Tanpura, Tala metronome, Just Intonation swara audition, Raga/Tala/Instrument library, and mock AI tutor responses) function standalone directly in the browser!
+## 3. Verify and recover
 
----
+Check the deployed commit, home page, standalone studio, private saves, classroom visibility, published links and withdrawal. Confirm unauthenticated clients cannot retrieve private scores. Review existing editor and admin accounts after upgrading from older versions.
 
-## 4. Connect Your Custom Domain (`nadaverse.abarjun.online`)
-
-1. In your Vercel Project Dashboard, navigate to **Settings** > **Domains**.
-2. Type `nadaverse.abarjun.online` into the input field and click **Add**.
-3. Vercel will display the DNS record to configure in your DNS provider (e.g. Cloudflare, Namecheap, GoDaddy, Hostinger):
-
-### DNS Configuration
-
-Add the following **CNAME** record in your DNS manager for `abarjun.online`:
-
-| Type | Name / Host | Target / Value | TTL | Proxy Status (if Cloudflare) |
-| :--- | :--- | :--- | :--- | :--- |
-| **CNAME** | `nadaverse` | `cname.vercel-dns.com` | Automatic / 300 | DNS Only (or Proxied) |
-
-4. Once the DNS record propagates (usually 1–5 minutes), Vercel will automatically issue a free **Let's Encrypt SSL/TLS Certificate** and mark the domain as **Valid Configuration**.
-
----
-
-## 5. Backend CORS Support
-
-The backend has already been configured in `backend/app/core/config.py` and `backend/app/main.py` with:
-- `https://nadaverse.abarjun.online` in the allowed CORS origins.
-- `https://*.vercel.app` allowed via regex for all preview and branch deployments.
-- Optional custom override via the `CORS_ORIGINS` environment variable.
+If a rollout fails, return traffic to the last compatible application release. Keep additive columns in place while investigating. An older API may not understand newer fields. Test any database restore on a separate instance before replacing live data.

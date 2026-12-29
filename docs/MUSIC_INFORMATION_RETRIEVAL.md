@@ -1,5 +1,7 @@
 # NadaVerse 2.0 — Music Information Retrieval (MIR) & Experimental Recognition Architecture
 
+[Documentation](README.md) · [Project overview](../README.md) · [Contributing](../CONTRIBUTING.md)
+
 **Document Version:** 2.0.0  
 **Implementation Module:** `web/src/lib/mirEngine.ts` & `web/src/components/MusicalIntelligenceLab.tsx`
 

@@ -1,5 +1,9 @@
 # NadaVerse — Mobile Architectural Readiness & Audio Evaluation
 
+[Documentation](README.md) · [Current architecture](architecture.md) · [Changelog](../CHANGELOG.md)
+
+> **Planning reference.** This document includes proposals and estimates. Check the current implementation before relying on a feature or configuration.
+
 **Document status:** Complete Technical Spike & Architectural Strategy  
 **Target Mobile Platforms:** iOS (16+) and Android (12+)  
 **Framework Recommendation:** React Native with Expo (Managed Workflow with Custom Native Modules where necessary)

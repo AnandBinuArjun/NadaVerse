@@ -1,51 +1,28 @@
-# Security Policy for NadaVerse
+# Security policy
 
-NadaVerse is committed to safeguarding user privacy, local audio processing guarantees, and application security. We take all security vulnerabilities seriously and welcome responsible disclosure from researchers, developers, and students.
+**Keep vulnerability reports private.** Use [GitHub private reporting](https://github.com/AnandBinuArjun/NadaVerse/security/advisories/new) when enabled or email [security@abarjun.online](mailto:security@abarjun.online). Do not put sensitive findings in issues, discussions or pull requests.
 
----
+## Supported code
 
-## Supported Versions
+The maintainers provide fixes on `main`. Include the affected commit or deployment URL in your report so the team can distinguish deployed behaviour from a local build.
 
-Only the latest release on the `main` branch receives active security updates and patches.
+## What to send
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 1.0.x (Public Beta)   | :white_check_mark: |
-| < 1.0.0 | :x:                |
+- Affected component and the impact on a learner, teacher or maintainer.
+- A minimal reproduction using your own test account and synthetic data.
+- Expected and observed behaviour, browser or API version, and approximate time with time zone.
+- Redacted logs or screenshots if useful. Remove tokens, recordings and personal data.
 
----
+Stop if you encounter someone else's data. Do not download it or attach it to a report. Use a local installation for testing that could affect service availability.
 
-## Reporting a Vulnerability
+## Coordinated disclosure
 
-**Please do not report security vulnerabilities through public GitHub issues.**
+The team aims to acknowledge reports within 48 hours and investigate within five business days. Allow time for a coordinated fix, typically 30 days, before publishing technical details. Let the maintainer know whether you want credit.
 
-Instead, please report vulnerabilities using one of the following secure channels:
+## Deployment review
 
-1. **GitHub Private Vulnerability Reporting (Recommended):**
-   - Navigate to the **Security** tab of this repository.
-   - Click on **Report a vulnerability** to privately submit your findings to the repository maintainers.
-2. **Direct Email:**
-   - If GitHub private vulnerability reporting is unavailable, email the maintainer directly at:
-     **security@abarjun.online** or contact via [abarjun.online](https://abarjun.online).
-   - Please include:
-     - Description of the vulnerability.
-     - Steps to reproduce or proof-of-concept (PoC).
-     - Potential impact (e.g., cross-user authorization bypass, injection, rate-limit evasion).
-     - Any suggested remediation or patch.
+- Keep API credentials and signing secrets out of the web bundle. Check the [deployment guide](docs/vercel_deployment.md) before publishing.
+- Review existing privileged accounts created before the registration fix. Public registration now allows student and teacher roles. Set trusted notation reviewers independently.
+- Check private scores, revoked class membership, publication withdrawal, microphone permissions and device storage after changes. See the [test matrix](docs/security-and-privacy-test-matrix.md).
 
----
-
-## Response & Disclosure Process
-
-- **Acknowledgment:** We aim to acknowledge receipt of your vulnerability report within **48 hours**.
-- **Investigation:** We will investigate and confirm the issue within **5 business days**.
-- **Remediation & Patch:** A fix will be developed, tested, and deployed to `main`.
-- **Coordinated Disclosure:** We kindly request that you allow a reasonable window (typically 30 days) for remediation before public disclosure.
-- **Credit:** We are glad to credit researchers in our release notes and security advisories for valid, responsibly disclosed findings.
-
----
-
-## Scope & Non-Negotiable Guarantees
-
-- **No Monetization / Paywalls:** NadaVerse is 100% free. Any report attempting to claim "unauthorized access to paid features" is out of scope as no paid features exist.
-- **Local Audio Processing:** User microphone audio is processed locally via browser Web Audio autocorrelation; reports demonstrating server-side retention of raw audio without explicit consent will be treated as high priority.
+For content removal and licensing requests, contact [the maintainer](mailto:anandbinuarjun@zohomail.eu).

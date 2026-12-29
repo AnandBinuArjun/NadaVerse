@@ -1,5 +1,9 @@
 # NadaVerse — Carnatic Violin Learning Studio: Product Specification
 
+[Documentation](README.md) · [Current architecture](architecture.md) · [Changelog](../CHANGELOG.md)
+
+> **Planning reference.** This document includes proposals and estimates. Check the current implementation before relying on a feature or configuration.
+
 **Document Version:** 1.0.0  
 **Status:** Approved for Implementation & Beta Release  
 **Target Release:** NadaVerse v1.1.0 (Public Beta)  

@@ -1,5 +1,7 @@
 # NadaVerse — Carnatic Content Review & Rights Ledger
 
+[Documentation](README.md) · [Project overview](../README.md) · [Contributing](../CONTRIBUTING.md)
+
 **Document Version:** 1.0.0  
 **Effective Date:** 17 October 2026  
 **Auditor:** Content Provenance & Legal Lead  

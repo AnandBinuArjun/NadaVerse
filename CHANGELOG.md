@@ -1,9 +1,23 @@
 # Changelog
 
-All notable changes to the NadaVerse project are documented in this file.
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+[Project](README.md) · [Documentation](docs/README.md) · [Commit history](https://github.com/AnandBinuArjun/NadaVerse/commits/main/)
 
----
+## Unreleased
+
+### Added
+
+- [NadaScript](docs/NADASCRIPT.md) for multi-section scores, six swara scripts, section loops, microphone practice and exports.
+- Device drafts, versioned account saves, classroom reading and independently reviewed public scores.
+- A [documentation index](docs/README.md), setup guides for both services and a release checklist.
+
+### Changed
+
+- Updated Next.js to 16.5.0 and ESLint to 10. Reconciled the [web lockfile](https://github.com/AnandBinuArjun/NadaVerse/commit/6215f0ad35ad16a6e7c17023f46d4dc28ca37233) and [Python requirements](https://github.com/AnandBinuArjun/NadaVerse/commit/9c7ee543ac4c796c463df9b9ecc6eb16d69e30d2).
+- Public registration now limits new accounts to student and teacher roles. Review pre-existing privileged accounts.
+
+### Upgrade notes
+
+Back up persistent data and follow the [migration instructions](docs/NADASCRIPT.md#deployment). The notation migration is `ba86cf1dd429`. Configure trusted reviewer IDs before opening approvals.
 
 ## [1.0.0-beta] - 2026-10-17
 

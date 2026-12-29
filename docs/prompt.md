@@ -1,5 +1,9 @@
 # NadaVerse — Master Build Prompt for Coding Agents
 
+[Documentation](README.md) · [Current architecture](architecture.md) · [Changelog](../CHANGELOG.md)
+
+> **Planning reference.** This document includes proposals and estimates. Check the current implementation before relying on a feature or configuration.
+
 Use this prompt with a coding agent that can inspect and modify the repository. The agent must work incrementally and must not pretend that unimplemented services are functional.
 
 ---

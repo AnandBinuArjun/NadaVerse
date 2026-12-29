@@ -1,5 +1,9 @@
 # NadaVerse 2.0 — System & Audio DSP Architecture
 
+[Documentation](README.md) · [Current architecture](architecture.md) · [Changelog](../CHANGELOG.md)
+
+> **Planning reference.** This document includes proposals and estimates. Check the current implementation before relying on a feature or configuration.
+
 **Document Version:** 2.0.0  
 **Last Updated:** 24 November 2026  
 

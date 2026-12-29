@@ -1,5 +1,9 @@
 # NadaVerse — Feature Gap Analysis & Codebase Audit
 
+[Documentation](README.md) · [Current release checks](testing-and-release-checklist.md)
+
+> **Historical record.** Findings and test counts apply to the revision reviewed here. See [CI runs](https://github.com/AnandBinuArjun/NadaVerse/actions) for current results.
+
 **Date:** 17 October 2026  
 **Repository:** [AnandBinuArjun/NadaVerse](https://github.com/AnandBinuArjun/NadaVerse)  
 **Branch:** `main` (Commit SHA: `aee8e810d5b301da5a9217a14c39c66a87ca7aa7`)  

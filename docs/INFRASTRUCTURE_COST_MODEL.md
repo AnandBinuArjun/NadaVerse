@@ -1,5 +1,9 @@
 # NadaVerse 2.0 — Infrastructure Cost Model & Sustainability Architecture
 
+[Documentation](README.md) · [Current architecture](architecture.md) · [Changelog](../CHANGELOG.md)
+
+> **Planning reference.** This document includes proposals and estimates. Check the current implementation before relying on a feature or configuration.
+
 **Document Version:** 2.0.0  
 **Product Commitment:** 100% Free Forever — Zero paywalls, subscriptions, paid API tiers, or advertisements.
 

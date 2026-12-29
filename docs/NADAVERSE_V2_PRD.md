@@ -1,5 +1,9 @@
 # NadaVerse 2.0 — Product Requirements Document & Comprehensive System Audit
 
+[Documentation](README.md) · [Current architecture](architecture.md) · [Changelog](../CHANGELOG.md)
+
+> **Planning reference.** This document includes proposals and estimates. Check the current implementation before relying on a feature or configuration.
+
 **Document Version:** 2.0.0  
 **Audit & Baseline Date:** 24 November 2026  
 **Audited Git Commit SHA:** `247a9cf8b32dc4d7122a5e5d1492cb2084755347` (`247a9cf`)  

@@ -1,5 +1,9 @@
 # NadaVerse — Product Requirements Document (PRD)
 
+[Documentation](README.md) · [Current architecture](architecture.md) · [Changelog](../CHANGELOG.md)
+
+> **Planning reference.** This document includes proposals and estimates. Check the current implementation before relying on a feature or configuration.
+
 **Document status:** Initial product specification  
 **Product:** NadaVerse  
 **Category:** Carnatic music learning, discovery, practice, and cultural platform  

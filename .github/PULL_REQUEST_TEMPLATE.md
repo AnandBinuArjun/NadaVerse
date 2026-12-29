@@ -1,19 +1,23 @@
-## Description
-Provide a concise explanation of what changes this pull request introduces and why.
+## What changes for the user?
 
-## Related Issues
-Closes #(issue number)
+Describe the task, the previous behaviour and the result. Link the issue or discussion.
 
-## Type of Change
-- [ ] Bug fix (non-breaking change which fixes an issue)
-- [ ] New feature (non-breaking addition to curriculum, audio engines, or tools)
-- [ ] Musicological corpus update or treatise citation correction
-- [ ] Accessibility / UI enhancement
-- [ ] Documentation / CI / Security hardening
+## How to verify
 
-## Verification Checklist
-- [ ] My code follows the code style and guidelines of this project.
-- [ ] I have run `python -m pytest backend/tests` and all tests pass (for backend changes).
-- [ ] I have run `npx tsc --noEmit` and `npm run lint` with 0 errors (for frontend changes).
-- [ ] I confirm that this change preserves the 100% Free Forever principle of NadaVerse.
-- [ ] I have checked that no credentials, tokens, or PII are committed.
+List commands and results. Include manual steps for behaviour that automated checks do not cover.
+
+## Review notes
+
+Remove items that do not apply.
+
+- [ ] Screenshots show the change on a phone and desktop without personal data.
+- [ ] Keyboard navigation, English and Malayalam have been checked.
+- [ ] Audio playback stops cleanly and microphone tracks are released.
+- [ ] Cultural material has a source, edition, credit and reuse terms.
+- [ ] Account or classroom changes include access-control tests.
+- [ ] Database changes include migration, data preservation and rollback notes.
+- [ ] Relevant documentation and examples reflect the new behaviour.
+
+## Known limitations
+
+Describe remaining risks, follow-up work or decisions that need maintainer input.

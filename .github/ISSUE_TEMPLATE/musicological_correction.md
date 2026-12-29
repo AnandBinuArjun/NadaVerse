@@ -1,26 +1,23 @@
 ---
-name: Musicological Content Correction
-about: Submit a source citation correction, swarasthana clarification, or treatise amendment
-title: '[CORRECTION] '
+name: Music correction
+about: Improve a raga, tala, composition, translation or historical entry
+title: "[Music] "
 labels: content, musicology
 assignees: ''
 ---
 
-**Entity Affected**
-- Type: [Raga / Tala / Instrument / Composer / Composition / Glossary]
-- Name or Slug: [e.g. Mayamalavagowla, Rupaka Tala, Saraswati Veena]
+## Entry
 
-**Description of Current Record**
-What is currently stated in the NadaVerse database?
+Provide the name, section, link or slug and the wording currently shown.
 
-**Proposed Correction**
-What is the musicologically accurate correction?
+## Correction or variant
 
-**Supporting Classical Treatise / Scholarly Evidence**
-Please cite the historical treatise, edition, page number, or authority:
-* Treatise: [e.g. Chaturdandi Prakasika, Sangita Ratnakara, Sangita Sampradaya Pradarsini]
-* Author / Publisher / Edition:
-* Chapter / Verse / Page:
+Give the proposed change. Explain whether this is an error, a transliteration issue or a difference between teaching traditions.
 
-**Tradition / Sampradaya Notes (Optional)**
-If this is specific to a particular lineage or baani (e.g., Tanjavur, Mysore, Kerala, Andhra), please describe.
+## Evidence
+
+Identify the source, author or teacher, edition, year, page or section and a stable reference where available. If a school or lineage teaches this differently, describe the context.
+
+## Credit and permissions
+
+Explain which parts are your own and how any supplied material may be reused. Do not attach private class recordings, student data or scans without permission.

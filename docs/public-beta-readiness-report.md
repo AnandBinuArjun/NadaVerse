@@ -1,5 +1,9 @@
 # NadaVerse — Public Beta Release Readiness Report
 
+[Documentation](README.md) · [Current release checks](testing-and-release-checklist.md)
+
+> **Historical record.** Findings and test counts apply to the revision reviewed here. See [CI runs](https://github.com/AnandBinuArjun/NadaVerse/actions) for current results.
+
 **Repository:** [AnandBinuArjun/NadaVerse](https://github.com/AnandBinuArjun/NadaVerse)  
 **Date of Audit & Verification:** 17 October 2026  
 **Review Type:** Implementation, End-to-End Verification & Remediation Report  

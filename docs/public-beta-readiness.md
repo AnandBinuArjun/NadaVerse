@@ -1,5 +1,9 @@
 # NadaVerse — Public Beta Readiness Audit & Release Report
 
+[Documentation](README.md) · [Current release checks](testing-and-release-checklist.md)
+
+> **Historical record.** Findings and test counts apply to the revision reviewed here. See [CI runs](https://github.com/AnandBinuArjun/NadaVerse/actions) for current results.
+
 **Date:** October 2026  
 **Auditor/Release Engineering Role:** Senior Full-Stack & Application Security Engineer, QA & Release Lead  
 **Repository:** [NadaVerse](https://github.com/AnandBinuArjun/NadaVerse)  

@@ -1,9 +1,11 @@
 # NadaVerse — Item-Level Content Rights & Provenance Ledger
 
+[Documentation](README.md) · [Project overview](../README.md) · [Contributing](../CONTRIBUTING.md)
+
 **Document Version:** 1.0.0  
 **Effective Date:** 17 October 2026  
 **License Policy:** 100% Free & Open Access (CC-BY-SA 4.0 / Public Domain / MIT Code)  
-**Governance Standard:** Every published composition, exercise notation, instrument profile, heritage article, and synthesized asset is cataloged with verified primary source documentation, edition rights, offline caching status, and review date.
+This ledger records the review state of listed items at the date above. Check each source and edition before redistribution. New community submissions follow the [studio review process](NADASCRIPT.md).
 
 ---
 

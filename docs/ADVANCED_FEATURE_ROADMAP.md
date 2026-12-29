@@ -1,5 +1,9 @@
 # NadaVerse — Master Product Expansion Roadmap
 
+[Documentation](README.md) · [Current architecture](architecture.md) · [Changelog](../CHANGELOG.md)
+
+> **Planning reference.** This document includes proposals and estimates. Check the current implementation before relying on a feature or configuration.
+
 **Document Version:** 2.0.0  
 **Base Commit SHA:** `247a9cf8b32dc4d7122a5e5d1492cb2084755347` (`247a9cf`)  
 **Product Commitment:** 100% Free Forever — Zero paywalls, subscriptions, checkouts, or advertisements.

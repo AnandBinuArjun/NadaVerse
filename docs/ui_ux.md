@@ -1,5 +1,9 @@
 # NadaVerse — UI/UX Specification
 
+[Documentation](README.md) · [Current architecture](architecture.md) · [Changelog](../CHANGELOG.md)
+
+> **Planning reference.** This document includes proposals and estimates. Check the current implementation before relying on a feature or configuration.
+
 ## 1. UX objective
 
 Help a first-time visitor discover something meaningful about Carnatic music in under a minute, then give them a clear next step. Experienced learners should be able to reach practice tools and reference content quickly without navigating beginner material every time.

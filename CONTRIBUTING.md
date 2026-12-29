@@ -1,60 +1,40 @@
 # Contributing to NadaVerse
 
-Thank you for your interest in contributing to **NadaVerse**! NadaVerse is an open-source, 100% free digital learning ecosystem dedicated to Carnatic musicology, practice companions, and cultural heritage preservation.
+[Run locally](README.md#run-locally) · [Find an issue](https://github.com/AnandBinuArjun/NadaVerse/issues) · [Testing](docs/TESTING.md) · [Code of conduct](CODE_OF_CONDUCT.md)
 
-## Core Principles
+You can contribute without writing code. A clear correction from a teacher, a Malayalam translation or a reproducible report from a learner can improve the next practice session.
 
-1. **100% Free Forever:** NadaVerse must remain completely free for all learners and teachers. Never propose paywalls, gated subscriptions, advertisements, or monetization mechanics.
-2. **Musicological Authenticity:** All ragas, talas, compositions, and treatise citations must adhere strictly to verified classical authorities (*Chaturdandi Prakasika*, *Sangita Ratnakara*, *Sangita Sampradaya Pradarsini*).
-3. **No Hallucinated Claims:** Acoustic companion algorithms and AI explanations must be transparent, evidence-grounded, and clearly state measurement limits without exaggerated claims.
+## Choose a contribution
 
----
+| Contribution | Include |
+| --- | --- |
+| [Music correction](https://github.com/AnandBinuArjun/NadaVerse/issues/new?template=musicological_correction.md) | Record name, current wording, proposed change and a source with page or section |
+| [Bug report](https://github.com/AnandBinuArjun/NadaVerse/issues/new?template=bug_report.md) | Device, browser, steps, expected result and actual result |
+| [Feature request](https://github.com/AnandBinuArjun/NadaVerse/issues/new?template=feature_request.md) | The practice task, who needs it and how to tell it works |
+| Translation | Interface location, existing text, new wording and script |
+| Accessibility | Input method, assistive technology, affected control and the blocked task |
+| Security | Follow the [private reporting process](SECURITY.md) |
 
-## How Can You Contribute?
+For a new feature, [start a discussion](https://github.com/AnandBinuArjun/NadaVerse/discussions) before spending time on a large implementation. Keep learning and practice free of ads and paywalls.
 
-* **Musicological Data & Treatises:** Help expand or correct raga swarasthanas, composer biographies, tala angas, and historical epigraphy.
-* **Bug Fixes & Security:** Fix reported issues, enhance API validation, or strengthen accessibility.
-* **Audio Engineering:** Improve Web Audio scheduling lookahead, pitch extraction precision, or synthesizer timbres.
-* **Translations:** Expand Malayalam, Tamil, Telugu, Kannada, Sanskrit, and English transliterations and UI strings.
+## Music and language review
 
----
+A school may teach a different phrase, fingering or gamaka. Identify the tradition when it matters and explain whether the change corrects an error or documents a variant. Include the edition, author, page or stable link and reuse terms. A citation alone does not establish permission to redistribute a score.
 
-## Development Setup
+Check [the rights ledger](docs/content-rights-ledger.md) and [contribution rules](docs/content-provenance-and-licensing.md). Submit only material you have permission to share. Keep student names, recordings and private class work out of public issues.
 
-### Backend (FastAPI + Python 3.12)
-```bash
-# Install dependencies
-pip install -r backend/requirements.txt
+For interface translations, start with [translations.ts](web/src/lib/translations.ts) and [the Malayalam data](web/src/data/malayalamTranslations.ts). Check both languages at phone width. For notation, test octave marks and subscripts on screen and in print.
 
-# Run test suite
-python -m pytest backend/tests -v
+## Send a pull request
 
-# Run local development server
-cd backend && uvicorn app.main:app --reload --port 8000
-```
+1. Fork the repository and create a topic branch from the latest `main`.
+2. Follow [local setup](README.md#run-locally). Check the [web instructions](web/AGENTS.md) before editing Next.js code.
+3. Keep the change focused. Add a regression test for a bug and a reversible migration for schema changes. Include the npm lockfile with dependency changes.
+4. Run the [relevant checks](docs/TESTING.md). Review `git diff --check` and remove secrets, generated databases, recordings and build output.
+5. Open a PR against `main`. Describe the user impact, tests and any limitations. Include screenshots for visible changes and a rollout plan for data changes.
 
-### Frontend (Next.js 16 + React 19 + TypeScript)
-```bash
-cd web
+Use descriptive commits such as `fix(studio): preserve tala after reopening a draft`. Avoid unrelated formatting changes. Follow the [code of conduct](CODE_OF_CONDUCT.md) in reviews.
 
-# Install dependencies
-npm ci
+## Other ways to help
 
-# Type-check
-npx tsc --noEmit
-
-# Lint
-npm run lint
-
-# Start local development server
-npm run dev
-```
-
----
-
-## Pull Request Guidelines
-
-1. **Fork & Branch:** Create a feature or fix branch from `main` (e.g. `feature/shankarabharanam-annotations` or `fix/audio-buffer-leak`).
-2. **Automated Checks:** Ensure both `python -m pytest backend/tests` and `npx tsc --noEmit` pass with zero failures before opening a pull request.
-3. **Commit Messages:** Follow [Conventional Commits](https://www.conventionalcommits.org/) (e.g., `feat:`, `fix:`, `docs:`, `test:`).
-4. **Code of Conduct:** Please adhere to our [Code of Conduct](CODE_OF_CONDUCT.md) in all discussions and code reviews.
+[Support the project](https://buymeacoffee.com/anandbinuarjun) or [contact the maintainer](mailto:anandbinuarjun@zohomail.eu) about teaching material and partnerships. Sponsorship is optional and does not influence editorial review.

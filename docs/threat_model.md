@@ -1,5 +1,7 @@
 # NadaVerse — System Threat Model & Security Architecture
 
+[Documentation](README.md) · [Project overview](../README.md) · [Contributing](../CONTRIBUTING.md)
+
 **Document status:** Production Security Specification  
 **Methodology:** STRIDE (Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege)
 

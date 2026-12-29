@@ -1,5 +1,7 @@
 # NadaVerse — Agent and Repository Operating Guide
 
+[Documentation](README.md) · [Project overview](../README.md) · [Contributing](../CONTRIBUTING.md)
+
 This document defines how coding agents and human contributors should work in the NadaVerse repository. Treat it as a set of engineering constraints, not a replacement for the PRD or security review.
 
 ## 1. Mission

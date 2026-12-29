@@ -1,5 +1,9 @@
 # NadaVerse — Design System
 
+[Documentation](README.md) · [Current architecture](architecture.md) · [Changelog](../CHANGELOG.md)
+
+> **Planning reference.** This document includes proposals and estimates. Check the current implementation before relying on a feature or configuration.
+
 ## 1. Design intent
 
 NadaVerse should feel like a contemporary digital music institution shaped by Carnatic music: calm, precise, culturally grounded, and inviting. The design should use heritage as a source of visual character without turning the interface into a festival poster or a generic luxury dashboard.

@@ -1,5 +1,9 @@
 # NadaVerse — Master Product Expansion Implementation Status
 
+[Documentation](README.md) · [Current release checks](testing-and-release-checklist.md)
+
+> **Historical record.** Findings and test counts apply to the revision reviewed here. See [CI runs](https://github.com/AnandBinuArjun/NadaVerse/actions) for current results.
+
 **Document Version:** 2.0.0  
 **Last Updated:** 24 November 2026  
 **Base Commit SHA:** `247a9cf8b32dc4d7122a5e5d1492cb2084755347` (`247a9cf`)  

@@ -1,256 +1,121 @@
 <p align="center">
-  <img src="./assets/logo.png" alt="NadaVerse — Carnatic Music For Everyone" width="480" />
+  <a href="https://nadaverse.abarjun.online/"><img src="web/public/android-chrome-192x192.png" width="108" alt="NadaVerse emblem"></a>
 </p>
 
-# NadaVerse — Carnatic Music Discovery, Practice Sanctuary & Gurukulam
+<h1 align="center">NadaVerse</h1>
+<p align="center"><strong>Learn Carnatic music, practise in your shruti and write notation you can share.</strong></p>
 
-> **Discover Carnatic music. Understand its language. Practise with purpose. 100% Free Forever.**
+<p align="center">
+  <a href="https://github.com/AnandBinuArjun/NadaVerse/actions/workflows/ci.yml"><img alt="Continuous integration" src="https://github.com/AnandBinuArjun/NadaVerse/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/AnandBinuArjun/NadaVerse/actions/workflows/codeql.yml"><img alt="CodeQL" src="https://github.com/AnandBinuArjun/NadaVerse/actions/workflows/codeql.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="Code licensed under MIT" src="https://img.shields.io/badge/code-MIT-c7a45b"></a>
+  <a href="LICENSE"><img alt="Educational content under CC BY-SA 4.0 unless otherwise noted" src="https://img.shields.io/badge/content-CC_BY--SA_4.0-31776b"></a>
+</p>
 
-NadaVerse is a comprehensive, open-source Carnatic music ecosystem combining authentic musicological research, microtonal Just Intonation sound synthesis, evidence-grounded AI acoustic analysis, structured curriculum paths, and collaborative mentorship.
+<p align="center">
+  <a href="https://nadaverse.abarjun.online/"><strong>Open NadaVerse</strong></a> ·
+  <a href="https://nadaverse.abarjun.online/nadascript"><strong>Try NadaScript</strong></a> ·
+  <a href="docs/README.md">Documentation</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a> ·
+  <a href="https://buymeacoffee.com/anandbinuarjun">Sponsor</a>
+</p>
 
----
+NadaVerse is a free, open-source practice space for Carnatic musicians and teachers. Pick a comfortable tonic, listen to a drone, explore a raga and work through a phrase at your own tempo. You can start in the browser without an account.
 
-## NadaScript notation studio
+[![The NadaVerse overview with navigation to learning, practice and notation tools](docs/images/home.jpg)](https://nadaverse.abarjun.online/)
 
-Write a Carnatic score in the [studio](/docs/NADASCRIPT.md), practise one section at a time, and print a score or share a reviewed edition. Open `/nadascript` on your installation. Device drafts work without an account.
+## Your first practice session
 
-**Upgrading an existing installation?** Apply the [database migration and reviewer configuration](docs/NADASCRIPT.md#deployment) before enabling cloud features. See the latest commit’s GitHub Actions artifact for verification. The older test counts below describe a previous release.
+1. Open **Start Here** to choose a lesson or **Explore** to look up a raga. Compare its ascending and descending forms.
+2. In **Practice Studio**, set your tonic and start the tanpura. Add a tala when you are comfortable with the pitch.
+3. Open [NadaScript](https://nadaverse.abarjun.online/nadascript). Choose **Practice phrases**, insert a study and play it back. Switch to **Loop** to repeat the selected section.
+4. Export the score as JSON to continue on another device. Use **Print & export** to take a paper copy to class.
 
-## 🌟 Six Major Core Features
+## Inside NadaVerse
 
-1. **Interactive Carnatic Learning Paths:**
-   - 13 structured lessons across Vocal (*Gāyana Mārga*), Instrumental (*Vādya Mārga*), and Rhythm (*Tāla Mārga*).
-   - Prerequisite gating, search, difficulty/completion filters, multiple-choice quizzes with instant musical rationales and revision recommendations, and persistent progress.
-2. **Carnatic Instrument Learning Library:**
-   - In-depth profiles for 9 core instruments (Veena, Violin, Mridangam, Flute, Tambura, Ghatam, Kanjira, Nadaswaram, Morsing).
-   - Dynamic Web Audio synthesis auditions instrument timbres on demand.
-   - Comprehensive beginner posture guidance, common mistakes, storage/care, and bookmarking.
-3. **Better Tala Studio:**
-   - Precision Web Audio lookahead rhythmic scheduler (drift-free).
-   - 4-beat Lead-in Count-In mode before cycle starts.
-   - Bounded tempo ramps (start/target BPM, cycle intervals, automatic Samam increments).
-   - Live cycle counter, elapsed timer, and reusable rhythm presets with direct Sadhana Journal logging.
-4. **Explainable AI Practice Companion:**
-   - Evidence-based performance analysis using browser autocorrelation pitch extraction.
-   - Real-time pitch contour visualizer graphing sung frequencies against Adhara Shadjam swarasthanas.
-   - Cent deviation meter per swara, pitch stability index, and grounded guru feedback via `/api/v1/audio/analyze-practice` with transparent limitations notices.
-5. **Teacher-Supported Learning (Gurukulam):**
-   - 100% Free Gurukulam learning workspace with dual Student and Teacher modes.
-   - Expiring 64-character invitation tokens, group enrollment, and assignment creation (Kalam, BPM, instructions, due dates).
-   - Student practice note submissions with attached acoustic scores, and teacher reviews with constructive feedback.
-   - Backend authorization ensuring strict cross-user data isolation.
-6. **Carnatic Heritage Archive:**
-   - Curated digital repository documenting instrument lutherie (Thanjavur Veena Jackwood carving, Manamadurai Ghatam), composer biographies, temple epigraphy (7th-century Kudumiyanmalai rock inscriptions), and treatise publication histories.
-   - Full-text search, category filters, article reader modal with complete academic citations and license declarations.
-   - Contributor submission workflow with mandatory peer-review moderation.
+### Write and rehearse with NadaScript
 
----
+Enter swaras with the keyboard or touch controls. Add sahitya, jathi and gamaka markings, then check how the phrase fits the tala. An extended note can cross a cycle boundary without a second attack.
 
-## 🛡️ Non-Negotiable Product Guarantees
+[![NadaScript showing a practice phrase, note durations, gamaka markings and touch controls](docs/images/studio.jpg)](docs/NADASCRIPT.md)
 
-- **100% Free Forever:** Zero paywalls, subscriptions, checkouts, or advertisements.
-- **Pedagogical Integrity:** Microtonal Just Intonation (*22 Shrutis*), verified treatises (*Chaturdandi Prakasika*, *Sangita Ratnakara*, *Sangita Sampradaya Pradarsini*).
-- **Privacy by Design:** Local audio processing inside the browser; raw microphone audio is never retained on the server.
-- **Bilingual Interface:** Complete English and Malayalam (`ml`) localization.
+Switch swara labels between Latin, Malayalam, Tamil, Telugu, Kannada and Devanagari. Lyrics stay in the script you typed. [Read the notation guide](docs/NADASCRIPT.md) for keyboard syntax, account saves, classroom sharing and export limits.
 
----
+### Practise pitch and rhythm
 
-## 🏗️ Architecture & Technology Stack
+[![Practice Studio with the controls for a practice session](docs/images/practice.jpg)](https://nadaverse.abarjun.online/)
 
-- **Frontend:** Next.js 16 (App Router + Turbopack) + TypeScript + Tailwind CSS
-- **Audio Engine:** Low-latency Web Audio API (Tanpura overtone synthesis, instrument timbre modeling, autocorrelation pitch tracking, drift-free metronome)
-- **Backend API:** Python 3.12 + FastAPI + SQLAlchemy + SQLite / PostgreSQL
-- **AI Gateway:** Provider-neutral gateway with Google Gemini 1.5 Flash / Pro and deterministic classical treatise fallback
-- **Testing:** 156 automated verification checks passed (100%): Pytest (36 backend unit/integration/privacy tests) + 60 composition schema & rhythmic invariant tests + 10 synthetic pitch diagnostic tests + 19 acoustic pitch research benchmarks + 13 service-worker privacy invariants + 18 E2E smoke checks, backed by Next.js 16 Turbopack production build, strict TypeScript (0 errors), ESLint (0 errors, 0 warnings) & Alembic single-head migration verification
+| Open | Try |
+| --- | --- |
+| Ear Training | Identify intervals and compare swaras against a tonic. |
+| 72 Melakartas | Explore the parent scales and compare their swaras. |
+| Gamaka Lab | Follow how pitch changes during an ornament. |
+| Konnakol & Talas | Work through rhythmic groupings and cycle lengths. |
+| Violin | Follow instrument-specific lessons and practice exercises. |
+| Gurukulam | Organise a class and share work with students. |
+| Perform & Kutcheri | Plan a concert sequence and use the stage view. |
+| MIR & Spectrogram | Inspect a sound visually. Treat pitch and raga estimates as practice aids. |
 
----
+### Choose where your work lives
 
-## 🔄 System Data Flow & Security Architecture
+Device drafts use browser storage. Anyone sharing that browser profile may see them. **Export a backup before clearing site data.** Account saves, version history and classroom sharing require the API. Community publication requires a separate submission and review.
 
-### Data Flow Diagram
+NadaScript microphone practice measures pitch in the browser. A straight-pitch reference cannot judge the musical intent of a gamaka. See [audio analysis](docs/MUSIC_INFORMATION_RETRIEVAL.md) and [data handling](docs/PRIVACY_DATA_LIFECYCLE.md).
 
-```text
-[ Browser Client (Next.js 16) ]
-  ├── Web Audio Hardware Clock
-  │     ├── Tanpura Drone Synthesis (Pa, Ma, Ni with Jivari resonance)
-  │     ├── Tala Metronome Scheduler (Acoustic Bell + Mridangam Solkattu)
-  │     └── Just Intonation Auditioning (web/src/lib/carnaticRatios.ts)
-  │
-  ├── Browser-Local Acoustic Tracking
-  │     ├── Microphone Input (User-Calibrated)
-  │     ├── Local Autocorrelation Pitch Detector (Zero audio leaves client)
-  │     └── Cent Deviation & Stability Contours
-  │
-  ├── Transparent API Gateway / Next.js Proxy
-  │     └── Rewrites: /api/v1/:path* ──► FastAPI Backend (:8000)
-  │
-  └── Error Boundary & Telemetry Beacon
-        └── Non-blocking navigator.sendBeacon ──► POST /api/v1/telemetry/errors
+## Run locally
 
-[ FastAPI Backend (:8000) ]
-  ├── Security & Authorization Middleware
-  │     ├── Trusted Proxy & Sliding-Window IP Rate Limiting
-  │     ├── Bearer JWT Verification (deps.get_current_active_user)
-  │     └── Role-Based Access Control (deps.get_current_editor_or_admin)
-  │           ├── Guarded: POST /api/v1/corrections/{id}/review
-  │           ├── Guarded: GET  /api/v1/heritage/editorial/pending
-  │           └── Guarded: POST /api/v1/heritage/{id}/review
-  │
-  ├── Pedagogical & Musicological Engines
-  │     ├── Composition Catalog & Schema Validation (6 Cornerstone Forms)
-  │     ├── Gurukulam Teacher-Student Assignments & Ownership Gating
-  │     └── AI Practice Companion Analysis (Provider-neutral Gemini + Treatise fallback)
-  │
-  └── Telemetry Ingestion
-        └── Structured audit logging for uncaught runtime & audio errors
-```
+Use a recent Node.js 22 or 24 release, npm and Git. For account and classroom features, also install Python 3.12.
 
-### Security & Privacy Commitments
-
-1. **Role-Based Access Control (RBAC):**
-   - User identities support distinct roles (`student`, `teacher`, `editor`, `admin`).
-   - Ordinary students and teachers are strictly forbidden (HTTP 403 Forbidden) from approving or rejecting editorial corrections or heritage archive submissions. Only authenticated `editor` and `admin` accounts can modify canonical content.
-2. **Zero Raw Audio Retention & Exact Data Flow:**
-   - Microphone pitch analysis is executed entirely on the client's device using real-time Web Audio API autocorrelation.
-   - Raw microphone audio is never streamed or uploaded to the server. Only user-consented, derived numerical features (e.g. mean cents deviation, pitch stability score, swarasthana timestamps) are submitted to `/api/v1/audio/analyze-practice`.
-3. **Pedagogical Limits of AI & Synthesis:**
-   - Automated pitch and stability feedback are heuristic acoustic guides and do not replace a qualified Carnatic guru or evaluate gamaka nuance, bhava, or lineage authenticity.
-   - All instrument auditions and Tanpura drones are algorithmic Web Audio API sound synthesizers (physical modeling and additive oscillators), not proprietary studio recordings.
-4. **Resilient Error Telemetry:**
-   - Uncaught UI and Web Audio exceptions are trapped by the React `<ErrorBoundary>` and dispatched non-blocking via `navigator.sendBeacon` to `/api/v1/telemetry/errors` without degrading the user's practice experience.
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js 18+ (Node 20+ recommended)
-- Python 3.11 or 3.12
-
-### 1. Clone & Setup Repository
-```bash
+```sh
 git clone https://github.com/AnandBinuArjun/NadaVerse.git
-cd NadaVerse
-```
-
-### 2. Run Backend API
-```bash
-# Navigate to backend and install dependencies
-cd backend
-python -m pip install -r requirements.txt
-
-# Run backend development server
-python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-```
-The FastAPI documentation is available at `http://localhost:8000/docs`.
-
-### 3. Run Frontend Web Application
-```bash
-# Navigate to web and install dependencies
-cd ../web
-npm install
-
-# Run frontend development server
+cd NadaVerse/web
+npm ci
 npm run dev
 ```
-Open `http://localhost:3000` in your browser.
 
----
+Open [localhost:3000](http://localhost:3000) or go straight to the [local studio](http://localhost:3000/nadascript).
 
-## 🧪 Verification & Automated Testing
+<details>
+<summary><strong>Start the API in a second terminal</strong></summary>
 
-All verification suites can be executed independently or via the master evidence runner `node scripts/generate-release-evidence.mjs`:
+From the repository root on macOS or Linux, run the following commands.
 
-### 1. Backend Test Suite (Pytest)
-```bash
-python -m pytest backend/tests -v
+```sh
+cd backend
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --reload --port 8000
 ```
-*Current status:* **36 passed (100%)** covering curriculum progression, tala calculations, audio practice companion analysis, teacher-student authorization workflows, rate limiting scope & trusted proxy resolution, heritage archive moderation, role-based access control (RBAC 403 Forbidden enforcement), client error telemetry ingestion, user data export lifecycle (`GET /api/v1/me/export`), account deletion cascade (`DELETE /api/v1/me`), and deployment metadata.
 
-### 2. Frontend Composition Schema & Rhythmic Integrity Tests
-```bash
-cd web
-npx tsx scripts/test-compositions-schema.mjs
-```
-*Current status:* **60 passed (100%)** testing all 10 compositions across 6 classical forms, akshara duration sums, section structures, public domain assertions, and primary treatise citations.
+On Windows PowerShell, create the environment with `py -3.12 -m venv .venv` and activate it with `.\.venv\Scripts\Activate.ps1`. Development mode creates local SQLite tables. Visit [API docs](http://localhost:8000/docs) and [database readiness](http://localhost:8000/api/v1/health/readiness).
 
-### 3. Frontend Synthetic Pitch Tests
-```bash
-cd web
-npx tsx scripts/test-pitch.mjs
-```
-*Current status:* **10 passed (100%)** testing 8 swarasthanas, silence gating, and noise rejection.
+For existing databases, read the [migration notes](docs/NADASCRIPT.md#deployment) first. Local development settings are unsuitable for a public deployment.
 
-### 4. Acoustic Multi-Register & Noise Pitch Research Benchmark
-```bash
-cd web
-npx tsx scripts/test-pitch-benchmark.mjs
-```
-*Current status:* **19 passed (100%)** testing Mandra, Madhya, and Tara registers, 5.5 Hz gamaka vibrato modulation, additive noise robustness, unvoiced silence rejection, and frame analysis latency < 15ms.
+</details>
 
-### 5. Service Worker Privacy & Boundary Tests
-```bash
-cd web
-npx tsx scripts/test-sw-privacy.mjs
-```
-*Current status:* **13 passed (100%)** testing public allowlist, cookie/auth isolation, RSC prevention, cross-origin bypass, and query-string isolation.
+## Documentation
 
-### 6. E2E Smoke & System Invariant Verification
-```bash
-cd web
-node scripts/test-e2e-smoke.mjs
-```
-*Current status:* **18 passed (100%)** testing translations, Just Intonation math ratios, Tala cycles, composition rights, autocorrelation, SW privacy, standalone `/privacy` & `/terms` routes, `/me/export`, `/meta/deployment`, and Buy Me a Coffee link.
+| Goal | Start here |
+| --- | --- |
+| Understand the system | [Architecture](docs/architecture.md) · [Web client](web/README.md) · [Backend](backend/README.md) |
+| Run checks | [Testing](docs/TESTING.md) · [GitHub Actions](https://github.com/AnandBinuArjun/NadaVerse/actions) |
+| Host an installation | [Deployment](docs/vercel_deployment.md) · [Release checklist](docs/testing-and-release-checklist.md) |
+| Improve the project | [Contributing](CONTRIBUTING.md) · [Accessibility](ACCESSIBILITY.md) · [Changelog](CHANGELOG.md) |
 
-### 7. Frontend TypeScript, Lint & Production Build
-```bash
-cd web
-npx tsc --noEmit
-npm run lint
-npm run build
-```
-*Current status:* **0 TypeScript errors**, **0 ESLint errors**, **production build successful (all 9 routes compiled cleanly)**.
+Browse the [full documentation index](docs/README.md) for design notes, content review and earlier project reports.
 
-**Grand Total:** **156 automated verification checks passed (100%)** with zero errors or warnings.
+## Community and support
 
-> **Note on Verification Metrics:** The **156 checks** total represents the exact sum of the six counted test and invariant suites (36 backend tests + 60 composition invariants + 10 pitch diagnostics + 19 pitch benchmarks + 13 service-worker privacy checks + 18 E2E smoke checks = 156 passed). Strict TypeScript static compilation (0 errors), ESLint code quality (0 errors, 0 warnings), Next.js Turbopack production build (clean compilation across all 9 routes), and Alembic database migration verification (single clean head `95d82f7c0a11`) serve as four additional quality gates verified by `scripts/generate-release-evidence.mjs` and recorded in the machine-readable manifest [docs/release-evidence.json](docs/release-evidence.json) on candidate commit `a09cf4e`.
+NadaVerse is maintained by [Anand Binu Arjun](https://github.com/AnandBinuArjun) and [contributors](https://github.com/AnandBinuArjun/NadaVerse/graphs/contributors). The project is free to use, with no ads, paywalls or subscriptions.
 
----
+- **Musicians and teachers** can [suggest a correction](https://github.com/AnandBinuArjun/NadaVerse/issues/new?template=musicological_correction.md). Include the source and the tradition or edition you learned from.
+- **Learners** can [share feedback](https://github.com/AnandBinuArjun/NadaVerse/discussions) or [report a bug](https://github.com/AnandBinuArjun/NadaVerse/issues/new?template=bug_report.md).
+- **Developers and translators** can start with the [contribution guide](CONTRIBUTING.md). Please follow the [code of conduct](CODE_OF_CONDUCT.md).
+- **Sponsors** can [support hosting and maintenance](https://buymeacoffee.com/anandbinuarjun). Contributions are voluntary.
 
-## 📚 Documentation Index
+Report vulnerabilities [privately](SECURITY.md). For content rights or removal requests, [email the maintainer](mailto:anandbinuarjun@zohomail.eu).
 
-- [docs/current-state-audit.md](docs/current-state-audit.md) — Comprehensive source audit, candidate commit SHA, feature status, and empirical evidence.
-- [docs/public-release-gates.md](docs/public-release-gates.md) — P0 and P1 release gates, ownership, acceptance criteria, and status.
-- [docs/security-and-privacy-test-matrix.md](docs/security-and-privacy-test-matrix.md) — Complete endpoint, role, object-level authorization, and privacy test matrix.
-- [docs/content-rights-review.md](docs/content-rights-review.md) — Item-level content rights review for compositions, raga prayogas, and takedown workflow.
-- [docs/publication-readiness-audit.md](docs/publication-readiness-audit.md) — Source-level release audit and remediation report.
-- [docs/feature-gap-matrix.md](docs/feature-gap-matrix.md) — Capability status matrix (EXISTS / PARTIAL / MISSING / NEEDS_VALIDATION).
-- [docs/release-evidence.md](docs/release-evidence.md) — Automated test verification outputs, commit SHA, and release evidence.
-- [docs/release-evidence.json](docs/release-evidence.json) — Machine-readable release evidence manifest.
-- [docs/content-rights-ledger.md](docs/content-rights-ledger.md) — Item-level content rights and primary treatise provenance ledger.
-- [docs/testing-and-release-checklist.md](docs/testing-and-release-checklist.md) — Verification checklist and release testing records.
-- [docs/architecture.md](docs/architecture.md) — Complete full-stack system architecture.
+## Licence
 
----
-
-## 🤝 Support, Takedowns & Community Contact
-
-- **General Inquiries & Musicology Review:** [anandbinuarjun@zohomail.eu](mailto:anandbinuarjun@zohomail.eu)
-- **Security Vulnerabilities:** [security@abarjun.online](mailto:security@abarjun.online) (see [SECURITY.md](SECURITY.md))
-- **Content Takedowns & Rights Inquiries:** Submit an issue with the `rights-takedown` label or email `anandbinuarjun@zohomail.eu` (48-hour response SLA).
-
----
-
-## ☕ Support the Project
-
-NadaVerse is and will always remain 100% free with zero ads, subscriptions, or paywalls. If you value this cultural preservation initiative and would like to support cloud hosting, domains, and inference infrastructure, voluntary patronage is gratefully welcomed:
-
-[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-Donate-yellow?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/anandbinuarjun)
-
----
-
-## 📄 License & Product Commitment
-
-- **Code:** Licensed under the [MIT License](LICENSE).
-- **Musicological & Educational Content:** Licensed under [Creative Commons Attribution-ShareAlike 4.0 International (CC-BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/).
-- **100% Free Forever:** NadaVerse is and will always remain completely free with zero paywalls, subscriptions, checkouts, or advertisements. Cloud hosting, domains, and API gateway inference costs are funded directly by the project maintainer as a public cultural contribution.
+The software and associated documentation use the **MIT licence**. Unless otherwise marked, the educational and cultural material described in [LICENSE](LICENSE) uses **CC BY-SA 4.0**. Check the [rights ledger](docs/content-rights-ledger.md) and individual credits before reusing material.

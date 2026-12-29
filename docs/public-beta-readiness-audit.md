@@ -1,5 +1,9 @@
 # NadaVerse — Public Release Readiness Audit & Remediation Report
 
+[Documentation](README.md) · [Current release checks](testing-and-release-checklist.md)
+
+> **Historical record.** Findings and test counts apply to the revision reviewed here. See [CI runs](https://github.com/AnandBinuArjun/NadaVerse/actions) for current results.
+
 **Repository:** [AnandBinuArjun/NadaVerse](https://github.com/AnandBinuArjun/NadaVerse)  
 **Audit Date:** 17 October 2026  
 **Status:** Public Beta Readiness Remediation Complete  

@@ -1,5 +1,7 @@
 # NadaScript
 
+[Documentation](README.md) · [Project overview](../README.md) · [Contributing](../CONTRIBUTING.md)
+
 Open **Notation → Full studio** or visit `/nadascript`. Select a template, enter a title, choose the raga and tala, then add swaras. The blank templates provide section headings. They contain no repertoire.
 
 ## Editing

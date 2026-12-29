@@ -1,5 +1,9 @@
 # NadaVerse — Six Major Feature Implementation & Product Report
 
+[Documentation](README.md) · [Current release checks](testing-and-release-checklist.md)
+
+> **Historical record.** Findings and test counts apply to the revision reviewed here. See [CI runs](https://github.com/AnandBinuArjun/NadaVerse/actions) for current results.
+
 **Status:** Implemented & Production Tested  
 **Date:** October 2026  
 **License:** 100% Free & Open-Source (Zero Paywalls, Zero Subscriptions, Zero Ads)  
