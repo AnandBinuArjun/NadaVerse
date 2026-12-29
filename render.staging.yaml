@@ -1,0 +1,34 @@
+# Isolated staging only. Render Free Postgres expires after 30 days.
+# Never point the production client at this temporary database.
+databases:
+  - name: nadaverse-staging-db
+    plan: free
+    region: singapore
+    ipAllowList: []
+
+services:
+  - type: web
+    name: nadaverse-staging-api
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: backend
+    autoDeployTrigger: 'off'
+    buildCommand: pip install -r requirements.txt
+    startCommand: >-
+      python -m alembic upgrade head &&
+      DEPLOYED_COMMIT_SHA="$RENDER_GIT_COMMIT" python -m uvicorn app.main:app --host 0.0.0.0 --port "$PORT"
+    healthCheckPath: /api/v1/health/readiness
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: 'false'
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: nadaverse-staging-db
+          property: connectionString
+      - key: AI_GATEWAY_PROVIDER
+        value: mock
