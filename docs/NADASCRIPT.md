@@ -6,9 +6,13 @@ Open **Notation → Full studio** or visit `/nadascript`. Select a template, ent
 
 ## Editing
 
-- Tap a swara key or enter whitespace-separated tokens and press Enter. A digit specifies the swarasthana, an apostrophe raises the octave and a period lowers it. A colon followed by a number sets the duration in aksharas. For example, `R1:0.5` lasts half an akshara. A comma extends a note and a dash creates a rest.
-- Select a cell to edit it. New keys insert before the selection. Append mode returns to the end. Use Shift-click or Multi-select for batch changes. Move buttons work on touch devices. Clipboard actions are internal to the studio.
-- Each section starts a new cycle. The grid splits held notes visually across boundaries. Playback attacks the note once. The duration is explicit, with quarter-akshara increments between 0.25 and 16. Kalam changes playback speed. Nadai is stored as metadata and does not rescale existing durations.
+- Type compact or spaced swaras and press Enter. A bare letter uses the selected raga when there is a single match. Type a numbered variant if the scale is ambiguous or you want an exception. Changing the raga preserves existing notes.
+- Use one or two apostrophes above the middle octave and one or two periods below it. Capitals use the current octave unless **Capitals in upper octave** is enabled. A comma holds the previous note, a semicolon extends it by two default units and a dash rests.
+- Set duration in aksharas with a suffix such as `R1:1/3`. The editor and API share a 10,080-tick grid with durations from 1/36 to 16. Choose a nadai and tap a speed to set entry duration or retime selected cells. Changing nadai alone preserves written durations. Kalam changes playback speed.
+- Use Shift-click for ranges and Multi-select for separate cells. Keys insert before the selection. Clipboard actions stay within the studio. With a cell focused, use arrows to navigate, Escape to clear and Ctrl or Command with Z to undo.
+- Expand **Align sahitya and jathi** and enter one space-separated syllable per cell. An underscore clears a cell. Alignment starts at the earliest selected cell or the first cell.
+- Each section resets the tala unless **Continue previous cycle** is enabled. Choose **Eduppu** to delay a fresh section. Independent incomplete sections remain incomplete even when their combined lengths equal a cycle. The grid splits long notes at cycle boundaries without retriggering them.
+- For repetition, select two endpoints and choose **Loop selection**. Playback includes every cell between them. Enable count-in and tala clicks for rhythmic cues. The print view keeps cycles of up to 20 segments together and marks dense continuations.
 - Raga suggestions are scale checks. They cannot judge a characteristic phrase, gamaka or stylistic exception. Select a different raga per section for a ragamalika.
 - The script selector changes swara labels. Lyrics and jathi remain as typed. Font support depends on the device. Check previews for long text before printing.
 - Mic practice requests permission on demand, silences the guide and compares pitch to the straight swara in cents. Audio stays in the browser. Stop releases the microphone. Logging elapsed time to a signed-in account is optional. Use headphones for other background audio.
@@ -39,6 +43,7 @@ All paths below use the `/api/v1` prefix.
 
 | Method and path | Scope |
 | --- | --- |
+| GET /notations/capabilities | Signed-in check before saving eduppu or continuation to an account |
 | GET, POST /notations | Owner list and creation |
 | GET /notations/{id} | Owner with history, or authorised reader with score only |
 | PUT, DELETE /notations/{id} | Owner update or deletion |

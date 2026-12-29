@@ -222,3 +222,25 @@
     break-after: auto;
   }
 }
+.ns-cycle {
+  margin-top: 12px;
+  min-width: 0;
+}
+.ns-cycle > small {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--gold);
+}
+.ns-grid button[data-anga='1'],
+.ns-grid button[data-anga='2'] {
+  border-left: 3px solid var(--gold);
+}
+.ns-grid button[data-speed='1'] b {
+  border-top: 1px solid currentColor;
+}
+.ns-grid button[data-speed='2'] b {
+  border-top: 3px double currentColor;
+}
+.ns-grid button:focus-visible {
+  outline: 2px solid var(--gold);
+}

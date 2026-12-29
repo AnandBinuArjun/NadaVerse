@@ -434,13 +434,15 @@ class SwaraCellModel(BaseModel):
     id: Optional[str] = Field(None, max_length=64)
     jathi: str = Field("", max_length=60)
     swara: str = Field(..., min_length=1, max_length=6)
-    octave: str = Field("madhya", pattern="^(mandra|madhya|tara)$")
-    aksharas: float = Field(1.0, ge=0.25, le=16.0)
+    octave: str = Field("madhya", pattern="^(athimandra|mandra|madhya|tara|athitara)$")
+    aksharas: float = Field(1.0, ge=1 / 36, le=16.0)
     sahitya: str = Field("", max_length=60)
     gamaka: Optional[str] = Field(None, pattern="^(none|kampita|jaru|nokku|spurita|pratyahata|andolita)?$")
 
 
 class NotationSectionModel(BaseModel):
+    eduppu: float = Field(0, ge=0, lt=29)
+    continuation: bool = False
     id: Optional[str] = Field(None, max_length=64)
     raga: str = Field("", max_length=100)
     name: str = Field(..., min_length=1, max_length=80)
@@ -464,10 +466,23 @@ class NotationDocumentCreate(BaseModel):
 
 
 def _validate_notation_sections(sections: List[NotationSectionModel], tala_aksharas: int) -> Dict[str, Any]:
-    total_notes = 0
-    total_aksharas = 0.0
-    for sec in sections:
-        sec_sum = 0.0
+    # Same grid as web/src/lib/rhythm.ts, including all five nadais.
+    ticks = 10080
+    cycle = tala_aksharas * ticks
+
+    def units(value):
+        scaled = value * ticks
+        if abs(scaled - round(scaled)) >= 1e-7:
+            raise HTTPException(422, "Duration falls outside the notation grid")
+        return round(scaled)
+
+    total_notes = total = remainder = 0
+    checks = []
+    for i, sec in enumerate(sections):
+        if sec.eduppu >= tala_aksharas or (sec.continuation and (not i or sec.eduppu)):
+            raise HTTPException(422, "Invalid section start")
+        start = remainder if sec.continuation else units(sec.eduppu)
+        sec_sum = 0
         for cell in sec.notes:
             normalized = (
                 cell.swara.upper()
@@ -484,17 +499,19 @@ def _validate_notation_sections(sections: List[NotationSectionModel], tala_aksha
                     detail=f"Invalid swara token '{cell.swara}' in section '{sec.name}'. Allowed tokens: {sorted(VALID_SWARA_TOKENS)}",
                 )
             cell.swara = normalized
-            sec_sum += cell.aksharas
+            sec_sum += units(cell.aksharas)
             total_notes += 1
-        total_aksharas += sec_sum
+        total += sec_sum + units(sec.eduppu)
+        remainder = (start + sec_sum) % cycle
+        continues = i + 1 < len(sections) and sections[i + 1].continuation
+        checks.append({"start": start / ticks, "remainder": remainder / ticks, "continues": continues})
 
-    remainder = round(total_aksharas % tala_aksharas, 4)
-    cycle_aligned = remainder == 0 or abs(remainder - tala_aksharas) < 1e-4
     return {
         "total_notes": total_notes,
-        "total_aksharas": total_aksharas,
-        "cycle_aligned": cycle_aligned,
-        "avartanams": round(total_aksharas / tala_aksharas, 2),
+        "total_aksharas": total / ticks,
+        "cycle_aligned": all(c["continues"] or not c["remainder"] for c in checks),
+        "section_checks": checks,
+        "avartanams": round(total / cycle, 2),
     }
 
 
@@ -608,8 +625,6 @@ async def review(key: str, request: Decision, user: User = Depends(get_current_u
 
 
 async def validate_group(db, payload, user):
-    if any((cell.aksharas * 4) % 1 != 0 for part in payload.sections for cell in part.notes):
-        raise HTTPException(422, "Use quarter-akshara increments")
     if payload.shared_group_id:
         group = await db.get(LearningGroup, payload.shared_group_id)
         if not group or group.teacher_id != user.id:
@@ -658,6 +673,11 @@ async def list_my_notation_documents(
     )
     docs = res.scalars().all()
     return [private_score(d) for d in docs]
+
+
+@router.get("/notations/capabilities")
+async def notation_capabilities(current_user: User = Depends(get_current_user)):
+    return {"section_timing": True, "ticks_per_akshara": 10080}
 
 
 @router.get("/notations/{notation_id}")

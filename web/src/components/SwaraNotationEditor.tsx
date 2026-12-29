@@ -3,12 +3,19 @@ import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '../context/LanguageContext';
 import { TONIC_OPTIONS, type TonicNote } from '../lib/audioEngine';
-import { VERIFIED_RAGAS, VERIFIED_TALAS } from '../data/carnaticData';
+import { accent, formatBeat, groupsFor, JATI_COUNTS, type JatiType } from '../lib/rhythm';
 import {
   blank,
   decode,
   label,
-  layout,
+  cycleRows,
+  sectionTimes,
+  octaves,
+  talas,
+  ragas,
+  findRaga,
+  scaleOf,
+  alignText,
   ornaments,
   parseNotes,
   scripts,
@@ -56,6 +63,8 @@ export function SwaraNotationEditor({
     [selection, setSelection] = useState<number[]>([]),
     [clip, setClip] = useState<Cell[]>([]),
     [options, setOptions] = useState(defaults);
+  const [caps, setCaps] = useState(false),
+    [lyrics, setLyrics] = useState('');
   const [input, setInput] = useState(''),
     [highlight, setHighlight] = useState(''),
     [past, setPast] = useState<Score[]>([]),
@@ -107,21 +116,41 @@ export function SwaraNotationEditor({
     window.addEventListener('beforeunload', guard);
     return () => window.removeEventListener('beforeunload', guard);
   }, [dirty, warning]);
+  useEffect(() => {
+    if (highlight)
+      document
+        .querySelector('.ns-grid [data-playing=true]')
+        ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [highlight]);
   if (!doc) return <p role="status">Opening NadaScript…</p>;
   const d = doc,
     sec = d.sections[index] || d.sections[0],
     notes = sec.notes;
   const current = notes[selection[0]],
     opt = current ?? options;
-  const raga = VERIFIED_RAGAS.find((r) => r.slug === (sec.raga || d.raga_slug));
-  const scale = (raga ? raga.arohanam + ' ' + raga.avarohanam : '').normalize('NFKC').split(/\s+/);
-  const segments = layout(notes, d.tala_aksharas);
+  const slug = sec.raga || d.raga_slug;
+  const raga = findRaga(slug);
+  const scale = scaleOf(slug);
+  const rows = cycleRows(d, index);
+  const { duration: total, start, remainder, continues } = sectionTimes(d)[index];
+  const division = JATI_COUNTS[d.nadai as JatiType].count;
+  const grid = [1, 2, 4].map((speed) => 1 / (division * speed));
+  const durations = Array.from(
+    new Set([...grid, opt.aksharas, ...Array.from({ length: 64 }, (_, i) => (i + 1) / 4)]),
+  ).sort((a, b) => a - b);
+  const offsets = Array.from(
+    new Set([
+      sec.eduppu ?? 0,
+      ...Array.from({ length: d.tala_aksharas * division }, (_, i) => i / division),
+      ...Array.from({ length: d.tala_aksharas * 4 }, (_, i) => i / 4),
+    ]),
+  ).sort((a, b) => a - b);
   const outside = [
     ...new Set(
       notes.map((n) => n.swara).filter((n) => !['S', ',', '-'].includes(n) && !scale.includes(n)),
     ),
   ];
-  const total = notes.reduce((sum, n) => sum + n.aksharas, 0);
+
   function persist(next: Score) {
     set(next);
     if (next.cloud) {
@@ -156,6 +185,7 @@ export function SwaraNotationEditor({
     setDirty(false);
     setPrint(false);
     setInput('');
+    setLyrics('');
     setClip([]);
     setOptions(defaults);
     if (readonly || next.cloud) {
@@ -191,7 +221,9 @@ export function SwaraNotationEditor({
   }
   function enter() {
     try {
-      insert(parseNotes(input, options));
+      const batch = parseNotes(input, options, slug, caps);
+      if (batch.length + notes.length > 256) throw Error('Limit of 256 cells per section');
+      insert(batch);
       setInput('');
     } catch (e) {
       setMessage(String(e));
@@ -225,7 +257,41 @@ export function SwaraNotationEditor({
     persist(next);
   }
   return (
-    <section className="ns">
+    <section
+      className="ns"
+      onKeyDown={(e) => {
+        if (
+          preview ||
+          locked ||
+          print ||
+          e.target instanceof HTMLInputElement ||
+          e.target instanceof HTMLSelectElement ||
+          e.target instanceof HTMLTextAreaElement
+        )
+          return;
+        const key = e.key.toLowerCase();
+        if (e.ctrlKey || e.metaKey) {
+          if (key === 'z' || key === 'y') undo(e.shiftKey || key === 'y');
+          else if (key === 'p') setPrint(true);
+          else if (key === 'a') setSelection(notes.map((_, i) => i));
+          else if ((key === 'c' || key === 'x') && selected.length) {
+            setClip(selected);
+            if (key === 'x') remove();
+          } else if (key === 'v' && clip.length) insert(clip);
+          else return;
+        } else if (key === 'escape') setSelection([]);
+        else if ((key === 'delete' || key === 'backspace') && current) remove();
+        else if ((key === 'arrowright' || key === 'arrowleft') && notes.length) {
+          const i = Math.min(
+            notes.length - 1,
+            Math.max(0, (selection[0] ?? -1) + (key === 'arrowright' ? 1 : -1)),
+          );
+          setSelection([i]);
+          e.currentTarget.querySelector<HTMLButtonElement>('[data-cell="' + i + '"]')?.focus();
+        } else return;
+        e.preventDefault();
+      }}
+    >
       <header className="ns-row">
         <div className="ns-brand">
           <small>NADAVERSE　/　{ml ? 'നൊട്ടേഷൻ' : 'NOTATION STUDIO'}</small>
@@ -317,7 +383,7 @@ export function SwaraNotationEditor({
                 />
               </label>
               <datalist id={'ragas-' + d.id}>
-                {VERIFIED_RAGAS.map((r) => (
+                {ragas.map((r) => (
                   <option key={r.slug} value={r.slug}>
                     {r.canonicalName}
                   </option>
@@ -328,11 +394,15 @@ export function SwaraNotationEditor({
                 <select
                   value={d.tala_slug}
                   onChange={(e) => {
-                    const t = VERIFIED_TALAS[e.target.selectedIndex];
+                    const t = talas[e.target.selectedIndex];
+                    if (d.sections.some((s) => (s.eduppu ?? 0) >= t.totalAksharas)) {
+                      setMessage('Reduce the section offsets before switching to a shorter tala.');
+                      return;
+                    }
                     change({ tala_slug: t.slug, tala_aksharas: t.totalAksharas });
                   }}
                 >
-                  {VERIFIED_TALAS.map((t) => (
+                  {talas.map((t) => (
                     <option key={t.slug} value={t.slug}>
                       {t.slug} · {t.totalAksharas}
                     </option>
@@ -413,7 +483,7 @@ export function SwaraNotationEditor({
               </p>
             </details>
           )}
-          <ScorePractice doc={d} index={index} highlight={setHighlight} ml={ml} />
+          <ScorePractice doc={d} index={index} selection={selection} highlight={setHighlight} ml={ml} />
           <fieldset disabled={locked}>
             <div className="ns-row">
               {d.sections.map((s, i) => (
@@ -466,11 +536,37 @@ export function SwaraNotationEditor({
                     onChange={(e) => part({ raga: e.target.value })}
                   />
                 </label>
+                {index > 0 && (
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={!!sec.continuation}
+                      onChange={(e) => part({ continuation: e.target.checked, eduppu: 0 })}
+                    />
+                    Continue previous cycle
+                  </label>
+                )}
+                {!sec.continuation && (
+                  <label>
+                    Eduppu
+                    <select value={sec.eduppu ?? 0} onChange={(e) => part({ eduppu: +e.target.value })}>
+                      {offsets.map((v) => (
+                        <option key={v} value={v}>
+                          {v ? formatBeat(v) : 'Samam'}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 <button
                   disabled={d.sections.length === 1}
                   onClick={() => {
                     if (confirm('Remove this section?')) {
-                      change({ sections: d.sections.filter((s) => s.id !== sec.id) });
+                      change({
+                        sections: d.sections
+                          .filter((s) => s.id !== sec.id)
+                          .map((s, i) => (i ? s : { ...s, continuation: false })),
+                      });
                       setSelection([]);
                       setIndex(0);
                     }
@@ -490,55 +586,75 @@ export function SwaraNotationEditor({
               <div className="ns-row">
                 <strong>{sec.name}</strong>
                 <span>
-                  {total} aksharas · {Math.floor(total / d.tala_aksharas)} cycles ·{' '}
-                  {total % d.tala_aksharas ? '+' + (total % d.tala_aksharas) : 'aligned'}
+                  {formatBeat(total)} aksharas · {groupsFor(d.tala_slug).join(' + ')} · start +
+                  {formatBeat(start)} ·{' '}
+                  {continues
+                    ? 'continues'
+                    : remainder
+                      ? formatBeat(d.tala_aksharas - remainder) + ' to complete cycle'
+                      : notes.length
+                        ? 'aligned'
+                        : 'empty'}
                 </span>
               </div>
-              <div className="ns-grid">
-                {segments.map(({ note: n, held, length, boundary, index: i, start }) => (
-                  <button
-                    key={start}
-                    aria-pressed={selection.includes(i)}
-                    data-playing={highlight === n.id}
-                    className={boundary ? 'ns-end' : ''}
-                    draggable={!preview}
-                    onDragStart={(e) => {
-                      e.dataTransfer.setData('text/plain', String(i));
-                    }}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      if (preview) return;
-                      const from = e.dataTransfer.getData('text/plain');
-                      if (!/^\d+$/.test(from) || !notes[+from]) return;
-                      const next = [...notes];
-                      next.splice(i, 0, next.splice(+from, 1)[0]);
-                      part({ notes: next });
-                      setSelection([i]);
-                    }}
-                    onClick={(e) => {
-                      if (preview) return;
-                      setSelection(
-                        multi || e.shiftKey
-                          ? selection.includes(i)
-                            ? selection.filter((k) => k !== i)
-                            : [...selection, i]
-                          : selection[0] === i
-                            ? []
-                            : [i],
-                      );
-                    }}
-                  >
-                    <small>
-                      {(start % d.tala_aksharas) + 1} · {length}
-                    </small>
-                    <b>{held ? '—' : label(n, script)}</b>
-                    <small>{n.gamaka !== 'none' && n.gamaka}</small>
-                    <span>{!held && n.sahitya}</span>
-                    <span>{!held && n.jathi}</span>
-                  </button>
-                ))}
-              </div>
+              {rows.map((segments, row) => (
+                <div key={row} className="ns-cycle">
+                  <small>Cycle {row + 1}</small>
+                  <div className="ns-grid">
+                    {segments.map(({ note: n, held, length, boundary, index: i, start }) => (
+                      <button
+                        key={start}
+                        data-cell={i}
+                        data-anga={accent(d.tala_slug, start % d.tala_aksharas)}
+                        data-speed={n.aksharas <= 0.25 ? 2 : n.aksharas <= 0.5 ? 1 : 0}
+                        aria-pressed={selection.includes(i)}
+                        data-playing={highlight === n.id}
+                        className={boundary ? 'ns-end' : ''}
+                        draggable={!preview}
+                        onDragStart={(e) => {
+                          e.dataTransfer.setData('text/plain', String(i));
+                        }}
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          if (preview) return;
+                          const from = e.dataTransfer.getData('text/plain');
+                          if (!/^\d+$/.test(from) || !notes[+from]) return;
+                          const next = [...notes];
+                          next.splice(i, 0, next.splice(+from, 1)[0]);
+                          part({ notes: next });
+                          setSelection([i]);
+                        }}
+                        onClick={(e) => {
+                          if (preview) return;
+                          setSelection(
+                            e.shiftKey && selection.length
+                              ? Array.from(
+                                  { length: Math.abs(selection[0] - i) + 1 },
+                                  (_, j) => selection[0] + Math.sign(i - selection[0]) * j,
+                                )
+                              : multi
+                                ? selection.includes(i)
+                                  ? selection.filter((k) => k !== i)
+                                  : [...selection, i]
+                                : selection[0] === i
+                                  ? []
+                                  : [i],
+                          );
+                        }}
+                      >
+                        <small>
+                          {formatBeat((start % d.tala_aksharas) + 1)} · {formatBeat(length)}
+                        </small>
+                        <b>{held ? '—' : label(n, script)}</b>
+                        <small>{n.gamaka !== 'none' && n.gamaka}</small>
+                        <span>{!held && n.sahitya}</span>
+                        <span>{!held && n.jathi}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
               {!notes.length && (
                 <p>{ml ? 'സ്വരങ്ങൾ താഴെ ചേർക്കുക' : 'Choose a swara below or type a phrase to begin.'}</p>
               )}
@@ -600,7 +716,7 @@ export function SwaraNotationEditor({
                       <Picker
                         title={'Octave'}
                         value={opt.octave}
-                        values={['mandra', 'madhya', 'tara']}
+                        values={octaves}
                         onChange={(v) => edit({ octave: v as Cell['octave'] })}
                       />
                     }
@@ -608,7 +724,7 @@ export function SwaraNotationEditor({
                       <Picker
                         title={'Duration'}
                         value={opt.aksharas}
-                        values={Array.from({ length: 64 }, (_, i) => (i + 1) / 4)}
+                        values={durations}
                         onChange={(v) => edit({ aksharas: +v })}
                       />
                     }
@@ -665,6 +781,84 @@ export function SwaraNotationEditor({
                     />
                     <button onClick={enter}>Insert phrase</button>
                   </div>
+                  <p>
+                    Type compact swaras in the current raga. Use a number for exceptions or ambiguous
+                    variants. Add :1/3 for a triplet, . or .. below and ' or '' above. Comma holds,
+                    semicolon holds twice, hyphen rests.
+                  </p>
+                  <div className="ns-row">
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={caps}
+                        onChange={(e) => setCaps(e.target.checked)}
+                      />{' '}
+                      Capitals in upper octave
+                    </label>
+                    <span>
+                      {d.nadai} · {current ? 'Set selection' : 'Set entry speed'}
+                    </span>
+                    {grid.map((v, i) => (
+                      <button
+                        key={v}
+                        aria-pressed={v === opt.aksharas}
+                        onClick={() => edit({ aksharas: v })}
+                      >
+                        {2 ** i}× · {formatBeat(v)}
+                      </button>
+                    ))}
+                  </div>
+                  <details>
+                    <summary>Align sahitya and jathi</summary>
+                    <p>
+                      Start at the first selected cell or the beginning. Separate syllables with spaces
+                      and use _ for an empty cell.
+                    </p>
+                    <div className="ns-row">
+                      <input
+                        className="ns-wide"
+                        aria-label="Syllables"
+                        value={lyrics}
+                        onChange={(e) => setLyrics(e.target.value)}
+                      />
+                      {(['sahitya', 'jathi'] as const).map((field) => (
+                        <button
+                          key={field}
+                          onClick={() => {
+                            try {
+                              part({
+                                notes: alignText(
+                                  notes,
+                                  field,
+                                  lyrics,
+                                  selection.length ? Math.min(...selection) : 0,
+                                ),
+                              });
+                              setLyrics('');
+                            } catch (error) {
+                              setMessage(String(error));
+                            }
+                          }}
+                        >
+                          Apply {field}
+                        </button>
+                      ))}
+                    </div>
+                    <p>
+                      {notes
+                        .map((n) => n.sahitya)
+                        .filter(Boolean)
+                        .join(' ')}
+                    </p>
+                  </details>
+                  <details>
+                    <summary>Keyboard shortcuts</summary>
+                    <p>
+                      Focus a cell. Use arrows to move, Shift-click to select a range, Delete to remove
+                      and Esc to clear. Ctrl or ⌘ with A selects all, C/X/V copies, cuts and pastes
+                      within the score, Z undoes, Shift-Z redoes and P opens export.
+                    </p>
+                  </details>
                   {raga && outside.length > 0 && (
                     <p>
                       Check against the displayed scale · {outside.join(', ')}. Exceptions are allowed.
@@ -708,7 +902,9 @@ const Picker = ({
     {title}
     <select value={value} onChange={(e) => onChange(e.target.value)}>
       {values.map((v) => (
-        <option key={v}>{v}</option>
+        <option key={v} value={v}>
+          {title === 'Duration' ? formatBeat(+v) : v}
+        </option>
       ))}
     </select>
   </label>

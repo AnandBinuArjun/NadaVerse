@@ -368,9 +368,12 @@ async def test_nadascript_revision_and_publication(monkeypatch):
                        collection="Private", sections=[dict(name="Part", notes=[
                            dict(swara="S", aksharas=0.5, jathi="ta")])])
         base = "/api/v1/notations"
+        assert (await ac.get(base + "/capabilities", headers=owner)).json()["section_timing"]
+        payload["sections"][0]["eduppu"] = 1 / 3
         doc = (await ac.post(base, json=payload, headers=owner)).json()
         url = base + "/" + doc["id"]
         public = "/api/v1/score-library/" + doc["id"]
+        assert doc["sections"][0]["eduppu"] == 1 / 3
         assert doc["bpm"] == 114 and doc["tala_aksharas"] == 7
         assert (await ac.get(public)).status_code == 404
         payload.update(version_number=1, bpm=100)
@@ -392,3 +395,21 @@ async def test_nadascript_revision_and_publication(monkeypatch):
         payload.update(version_number=4)
         assert (await ac.put(url, headers=owner, json=payload)).status_code == 200
         assert (await ac.get(public)).status_code == 404
+
+
+def test_section_rhythm_grid():
+    from app.api.v1.endpoints.expansion import NotationSectionModel, _validate_notation_sections
+    from fastapi import HTTPException
+
+    def section(values, **kwargs):
+        return NotationSectionModel(name="Test", notes=[
+            dict(swara="S", octave="athitara", aksharas=v) for v in values
+        ], **kwargs)
+
+    check = _validate_notation_sections
+    assert not check([section([3]), section([5])], 8)["cycle_aligned"]
+    assert check([section([3]), section([5], continuation=True)], 8)["cycle_aligned"]
+    assert check([section([1 / 7] * 7 + [6.5], eduppu=.5)], 8)["cycle_aligned"]
+    for bad in [section([1 / 11]), section([1], continuation=True), section([1], eduppu=8)]:
+        with pytest.raises(HTTPException):
+            check([bad], 8)

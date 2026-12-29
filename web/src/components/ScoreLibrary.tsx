@@ -63,6 +63,13 @@ export function ScoreLibrary({
     setList(rows || []);
   }
   async function sync() {
+    // Older API versions silently discard unknown section fields.
+    if (doc.sections.some(s => s.continuation || s.eduppu)) {
+      const capabilities = await api('/notations/capabilities').catch(() => null);
+      if (!capabilities?.section_timing) {
+        throw Error('Could not verify section timing support. Check sign-in and API version. Export JSON to keep these edits.');
+      }
+    }
     if (
       doc.editorial_status === 'published' &&
       !confirm('Editing this published score makes it private until reviewed again. Continue?')
